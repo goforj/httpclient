@@ -17,7 +17,7 @@ func TestOutputFile(t *testing.T) {
 
 	c := New()
 	path := filepath.Join(t.TempDir(), "out.txt")
-	_, err := Get[string](c, srv.URL, OutputFile(path))
+	_, err := Get[string](t.Context(), c, srv.URL, OutputFile(path))
 	if err != nil {
 		t.Fatalf("download failed: %v", err)
 	}

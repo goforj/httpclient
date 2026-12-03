@@ -24,7 +24,7 @@ type HTTPError struct {
 //	}
 //
 //	c := httpclient.New()
-//	res, err := httpclient.Get[map[string]any](c, "https://httpbin.org/status/404")
+//	res, err := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/404")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 //	var httpErr *httpclient.HTTPError

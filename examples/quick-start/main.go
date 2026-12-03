@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -29,7 +30,7 @@ func main() {
 	defer server.Close()
 
 	client := httpclient.New()
-	product, err := client.Get[Product](server.URL + "/products/42")
+	product, err := client.Get[Product](context.Background(), server.URL+"/products/42")
 	if err != nil {
 		log.Fatal(err)
 	}

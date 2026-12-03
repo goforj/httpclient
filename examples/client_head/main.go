@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/goforj/httpclient"
 )
@@ -13,7 +14,7 @@ func main() {
 
 	// Example: client HEAD request
 	c := httpclient.New()
-	_, err := c.Head[[]byte]("https://httpbin.org/get")
+	_, err := c.Head[[]byte](context.Background(), "https://httpbin.org/get")
 	fmt.Println(err == nil)
 	// true
 }

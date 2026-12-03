@@ -3,14 +3,17 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Files attaches multiple files from disk as multipart form data.
 
 	// Example: upload multiple files
 	c := httpclient.New()
-	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Files(map[string]string{
+	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.Files(map[string]string{
 		"fileA": "/tmp/a.txt",
 		"fileB": "/tmp/b.txt",
 	}))

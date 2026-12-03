@@ -62,6 +62,20 @@ func TestQuickStart(t *testing.T) {
 	}
 }
 
+// TestTestingExample verifies the test transport example's request count and headers.
+func TestTestingExample(t *testing.T) {
+	t.Parallel()
+
+	cmd := exec.CommandContext(t.Context(), "go", "run", "./examples/testing")
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("run testing example: %v\n%s", err, output)
+	}
+	if got, want := strings.TrimSpace(string(output)), "shipped after 2 requests (Bearer test-token)"; got != want {
+		t.Fatalf("testing example output = %q, want %q", got, want)
+	}
+}
+
 func abs(p string) string {
 	a, err := filepath.Abs(p)
 	if err != nil {

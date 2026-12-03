@@ -3,7 +3,10 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Body sets the request body and infers JSON for structs and maps.
@@ -14,7 +17,7 @@ func main() {
 	}
 
 	c := httpclient.New()
-	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Body(Payload{Name: "Ana"}))
+	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.Body(Payload{Name: "Ana"}))
 	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   json => #map[string]interface {} {

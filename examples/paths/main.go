@@ -3,14 +3,17 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Paths sets multiple path parameters from a map.
 
 	// Example: path parameters
 	c := httpclient.New()
-	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/anything/{org}/users/{id}", httpclient.Paths(map[string]any{
+	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/anything/{org}/users/{id}", httpclient.Paths(map[string]any{
 		"org": "goforj",
 		"id":  7,
 	}))

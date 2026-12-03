@@ -3,6 +3,7 @@ package httpclient
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"os"
 	"sync"
 	"time"
@@ -63,7 +64,10 @@ type Client struct {
 //	)
 func New(opts ...Option) *Client {
 	c := &Client{
-		req: req.C().SetTimeout(defaultTimeout).SetUserAgent(defaultUserAgent),
+		req: req.C().SetTimeout(defaultTimeout).SetUserAgent(defaultUserAgent).
+			OnBeforeRequest(func(_ *req.Client, r *req.Request) error {
+				return r.Context().Err()
+			}),
 	}
 	for _, opt := range opts {
 		if opt == nil {
@@ -109,7 +113,7 @@ func (c *Client) clone() *Client {
 }
 
 // Get issues a GET request using the provided client.
-// It remains available for compatibility; new code can use Client.Get.
+// Client.Get offers the same operation as a method.
 // @group Requests
 //
 // Example: bind to a struct
@@ -119,7 +123,7 @@ func (c *Client) clone() *Client {
 //	}
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Get[GetResponse](c, "https://httpbin.org/get")
+//	res, _ := httpclient.Get[GetResponse](context.Background(), c, "https://httpbin.org/get")
 //	httpclient.Dump(res)
 //	// #GetResponse {
 //	//   URL => "https://httpbin.org/get" #string
@@ -127,18 +131,18 @@ func (c *Client) clone() *Client {
 //
 // Example: bind to a string body
 //
-//	resString, _ := httpclient.Get[string](c, "https://httpbin.org/uuid")
+//	resString, _ := httpclient.Get[string](context.Background(), c, "https://httpbin.org/uuid")
 //	println(resString) // dumps string
 //	// {
 //	//   "uuid": "becbda6d-9950-4966-ae23-0369617ba065"
 //	// }
-func Get[T any](client *Client, url string, opts ...Option) (T, error) {
-	body, _, err := do[T](client, nil, methodGet, url, nil, opts)
+func Get[T any](ctx context.Context, client *Client, url string, opts ...Option) (T, error) {
+	body, _, err := do[T](client, ctx, methodGet, url, nil, opts)
 	return body, err
 }
 
 // Post issues a POST request using the provided client.
-// It remains available for compatibility; new code can use Client.Post.
+// Client.Post offers the same operation as a method.
 // @group Requests
 //
 // Example: typed POST
@@ -151,7 +155,7 @@ func Get[T any](client *Client, url string, opts ...Option) (T, error) {
 //	}
 //
 //	c := httpclient.New()
-//	res, err := httpclient.Post[CreateUser, CreateUserResponse](c, "https://httpbin.org/post", CreateUser{Name: "Ana"})
+//	res, err := httpclient.Post[CreateUser, CreateUserResponse](context.Background(), c, "https://httpbin.org/post", CreateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
@@ -161,13 +165,13 @@ func Get[T any](client *Client, url string, opts ...Option) (T, error) {
 //	//     Name => "Ana" #string
 //	//   }
 //	// }
-func Post[In any, Out any](client *Client, url string, body In, opts ...Option) (Out, error) {
-	out, _, err := do[Out](client, nil, methodPost, url, body, opts)
+func Post[In any, Out any](ctx context.Context, client *Client, url string, body In, opts ...Option) (Out, error) {
+	out, _, err := do[Out](client, ctx, methodPost, url, body, opts)
 	return out, err
 }
 
 // Put issues a PUT request using the provided client.
-// It remains available for compatibility; new code can use Client.Put.
+// Client.Put offers the same operation as a method.
 // @group Requests
 //
 // Example: typed PUT
@@ -180,7 +184,7 @@ func Post[In any, Out any](client *Client, url string, body In, opts ...Option) 
 //	}
 //
 //	c := httpclient.New()
-//	res, err := httpclient.Put[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
+//	res, err := httpclient.Put[UpdateUser, UpdateUserResponse](context.Background(), c, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
@@ -190,13 +194,13 @@ func Post[In any, Out any](client *Client, url string, body In, opts ...Option) 
 //	//     Name => "Ana" #string
 //	//   }
 //	// }
-func Put[In any, Out any](client *Client, url string, body In, opts ...Option) (Out, error) {
-	out, _, err := do[Out](client, nil, methodPut, url, body, opts)
+func Put[In any, Out any](ctx context.Context, client *Client, url string, body In, opts ...Option) (Out, error) {
+	out, _, err := do[Out](client, ctx, methodPut, url, body, opts)
 	return out, err
 }
 
 // Patch issues a PATCH request using the provided client.
-// It remains available for compatibility; new code can use Client.Patch.
+// Client.Patch offers the same operation as a method.
 // @group Requests
 //
 // Example: typed PATCH
@@ -209,7 +213,7 @@ func Put[In any, Out any](client *Client, url string, body In, opts ...Option) (
 //	}
 //
 //	c := httpclient.New()
-//	res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
+//	res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](context.Background(), c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
@@ -219,13 +223,13 @@ func Put[In any, Out any](client *Client, url string, body In, opts ...Option) (
 //	//     Name => "Ana" #string
 //	//   }
 //	// }
-func Patch[In any, Out any](client *Client, url string, body In, opts ...Option) (Out, error) {
-	out, _, err := do[Out](client, nil, methodPatch, url, body, opts)
+func Patch[In any, Out any](ctx context.Context, client *Client, url string, body In, opts ...Option) (Out, error) {
+	out, _, err := do[Out](client, ctx, methodPatch, url, body, opts)
 	return out, err
 }
 
 // Delete issues a DELETE request using the provided client.
-// It remains available for compatibility; new code can use Client.Delete.
+// Client.Delete offers the same operation as a method.
 // @group Requests
 //
 // Example: typed DELETE
@@ -235,7 +239,7 @@ func Patch[In any, Out any](client *Client, url string, body In, opts ...Option)
 //	}
 //
 //	c := httpclient.New()
-//	res, err := httpclient.Delete[DeleteResponse](c, "https://httpbin.org/delete")
+//	res, err := httpclient.Delete[DeleteResponse](context.Background(), c, "https://httpbin.org/delete")
 //	if err != nil {
 //		return
 //	}
@@ -243,8 +247,8 @@ func Patch[In any, Out any](client *Client, url string, body In, opts ...Option)
 //	// #DeleteResponse {
 //	//   URL => "https://httpbin.org/delete" #string
 //	// }
-func Delete[T any](client *Client, url string, opts ...Option) (T, error) {
-	body, _, err := do[T](client, nil, methodDelete, url, nil, opts)
+func Delete[T any](ctx context.Context, client *Client, url string, opts ...Option) (T, error) {
+	body, _, err := do[T](client, ctx, methodDelete, url, nil, opts)
 	return body, err
 }
 
@@ -255,12 +259,12 @@ func Delete[T any](client *Client, url string, opts ...Option) (T, error) {
 // Example: HEAD request
 //
 //	c := httpclient.New()
-//	_, err := httpclient.Head[string](c, "https://httpbin.org/get")
+//	_, err := httpclient.Head[string](context.Background(), c, "https://httpbin.org/get")
 //	if err != nil {
 //		return
 //	}
-func Head[T any](client *Client, url string, opts ...Option) (T, error) {
-	body, _, err := do[T](client, nil, methodHead, url, nil, opts)
+func Head[T any](ctx context.Context, client *Client, url string, opts ...Option) (T, error) {
+	body, _, err := do[T](client, ctx, methodHead, url, nil, opts)
 	return body, err
 }
 
@@ -271,191 +275,17 @@ func Head[T any](client *Client, url string, opts ...Option) (T, error) {
 // Example: OPTIONS request
 //
 //	c := httpclient.New()
-//	_, err := httpclient.Options[string](c, "https://httpbin.org/get")
+//	_, err := httpclient.Options[string](context.Background(), c, "https://httpbin.org/get")
 //	if err != nil {
 //		return
 //	}
-func Options[T any](client *Client, url string, opts ...Option) (T, error) {
-	body, _, err := do[T](client, nil, methodOptions, url, nil, opts)
-	return body, err
-}
-
-// GetCtx issues a GET request using the provided client and context.
-// It remains available for compatibility; new code can use Client.GetCtx.
-// @group Requests (Context)
-//
-// Example: context-aware GET
-//
-//	type GetResponse struct {
-//		URL string `json:"url"`
-//	}
-//
-//	ctx := context.Background()
-//	c := httpclient.New()
-//	res, err := httpclient.GetCtx[GetResponse](c, ctx, "https://httpbin.org/get")
-//	if err != nil {
-//		return
-//	}
-//	httpclient.Dump(res) // dumps GetResponse
-//	// #GetResponse {
-//	//   URL => "https://httpbin.org/get" #string
-//	// }
-func GetCtx[T any](client *Client, ctx context.Context, url string, opts ...Option) (T, error) {
-	body, _, err := do[T](client, ctx, methodGet, url, nil, opts)
-	return body, err
-}
-
-// PostCtx issues a POST request using the provided client and context.
-// It remains available for compatibility; new code can use Client.PostCtx.
-// @group Requests (Context)
-//
-// Example: context-aware POST
-//
-//	type CreateUser struct {
-//		Name string `json:"name"`
-//	}
-//	type CreateUserResponse struct {
-//		JSON CreateUser `json:"json"`
-//	}
-//
-//	ctx := context.Background()
-//	c := httpclient.New()
-//	res, err := httpclient.PostCtx[CreateUser, CreateUserResponse](c, ctx, "https://httpbin.org/post", CreateUser{Name: "Ana"})
-//	if err != nil {
-//		return
-//	}
-//	httpclient.Dump(res) // dumps CreateUserResponse
-//	// #CreateUserResponse {
-//	//   JSON => #CreateUser {
-//	//     Name => "Ana" #string
-//	//   }
-//	// }
-func PostCtx[In any, Out any](client *Client, ctx context.Context, url string, body In, opts ...Option) (Out, error) {
-	out, _, err := do[Out](client, ctx, methodPost, url, body, opts)
-	return out, err
-}
-
-// PutCtx issues a PUT request using the provided client and context.
-// It remains available for compatibility; new code can use Client.PutCtx.
-// @group Requests (Context)
-//
-// Example: context-aware PUT
-//
-//	type UpdateUser struct {
-//		Name string `json:"name"`
-//	}
-//	type UpdateUserResponse struct {
-//		JSON UpdateUser `json:"json"`
-//	}
-//
-//	ctx := context.Background()
-//	c := httpclient.New()
-//	res, err := httpclient.PutCtx[UpdateUser, UpdateUserResponse](c, ctx, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
-//	if err != nil {
-//		return
-//	}
-//	httpclient.Dump(res) // dumps UpdateUserResponse
-//	// #UpdateUserResponse {
-//	//   JSON => #UpdateUser {
-//	//     Name => "Ana" #string
-//	//   }
-//	// }
-func PutCtx[In any, Out any](client *Client, ctx context.Context, url string, body In, opts ...Option) (Out, error) {
-	out, _, err := do[Out](client, ctx, methodPut, url, body, opts)
-	return out, err
-}
-
-// PatchCtx issues a PATCH request using the provided client and context.
-// It remains available for compatibility; new code can use Client.PatchCtx.
-// @group Requests (Context)
-//
-// Example: context-aware PATCH
-//
-//	type UpdateUser struct {
-//		Name string `json:"name"`
-//	}
-//	type UpdateUserResponse struct {
-//		JSON UpdateUser `json:"json"`
-//	}
-//
-//	ctx := context.Background()
-//	c := httpclient.New()
-//	res, err := httpclient.PatchCtx[UpdateUser, UpdateUserResponse](c, ctx, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
-//	if err != nil {
-//		return
-//	}
-//	httpclient.Dump(res) // dumps UpdateUserResponse
-//	// #UpdateUserResponse {
-//	//   JSON => #UpdateUser {
-//	//     Name => "Ana" #string
-//	//   }
-//	// }
-func PatchCtx[In any, Out any](client *Client, ctx context.Context, url string, body In, opts ...Option) (Out, error) {
-	out, _, err := do[Out](client, ctx, methodPatch, url, body, opts)
-	return out, err
-}
-
-// DeleteCtx issues a DELETE request using the provided client and context.
-// It remains available for compatibility; new code can use Client.DeleteCtx.
-// @group Requests (Context)
-//
-// Example: context-aware DELETE
-//
-//	type DeleteResponse struct {
-//		URL string `json:"url"`
-//	}
-//
-//	ctx := context.Background()
-//	c := httpclient.New()
-//	res, err := httpclient.DeleteCtx[DeleteResponse](c, ctx, "https://httpbin.org/delete")
-//	if err != nil {
-//		return
-//	}
-//	httpclient.Dump(res) // dumps DeleteResponse
-//	// #DeleteResponse {
-//	//   URL => "https://httpbin.org/delete" #string
-//	// }
-func DeleteCtx[T any](client *Client, ctx context.Context, url string, opts ...Option) (T, error) {
-	body, _, err := do[T](client, ctx, methodDelete, url, nil, opts)
-	return body, err
-}
-
-// HeadCtx issues a HEAD request using the provided client and context.
-// It remains available for compatibility; new code can use Client.HeadCtx.
-// @group Requests (Context)
-//
-// Example: context-aware HEAD
-//
-//	ctx := context.Background()
-//	c := httpclient.New()
-//	_, err := httpclient.HeadCtx[string](c, ctx, "https://httpbin.org/get")
-//	if err != nil {
-//		return
-//	}
-func HeadCtx[T any](client *Client, ctx context.Context, url string, opts ...Option) (T, error) {
-	body, _, err := do[T](client, ctx, methodHead, url, nil, opts)
-	return body, err
-}
-
-// OptionsCtx issues an OPTIONS request using the provided client and context.
-// It remains available for compatibility; new code can use Client.OptionsCtx.
-// @group Requests (Context)
-//
-// Example: context-aware OPTIONS
-//
-//	ctx := context.Background()
-//	c := httpclient.New()
-//	_, err := httpclient.OptionsCtx[string](c, ctx, "https://httpbin.org/get")
-//	if err != nil {
-//		return
-//	}
-func OptionsCtx[T any](client *Client, ctx context.Context, url string, opts ...Option) (T, error) {
+func Options[T any](ctx context.Context, client *Client, url string, opts ...Option) (T, error) {
 	body, _, err := do[T](client, ctx, methodOptions, url, nil, opts)
 	return body, err
 }
 
 // Do executes a pre-configured req request and returns the decoded body and response.
-// This is the low-level escape hatch when you need full req control.
+// The caller context controls cancellation and deadlines. Values added to the request during setup remain available.
 // @group Requests
 //
 // Example: advanced request with response access
@@ -464,7 +294,7 @@ func OptionsCtx[T any](client *Client, ctx context.Context, url string, opts ...
 //	r.SetURL("https://httpbin.org/headers")
 //	r.Method = http.MethodGet
 //
-//	res, rawResp, err := httpclient.Do[map[string]any](r)
+//	res, rawResp, err := httpclient.Do[map[string]any](context.Background(), r)
 //	if err != nil {
 //		return
 //	}
@@ -475,18 +305,32 @@ func OptionsCtx[T any](client *Client, ctx context.Context, url string, opts ...
 //	//   }
 //	// }
 //	println(rawResp.StatusCode)
-func Do[T any](r *req.Request) (T, *req.Response, error) {
+func Do[T any](ctx context.Context, r *req.Request) (T, *req.Response, error) {
 	var out T
 
 	if r == nil {
 		return out, nil, fmt.Errorf("httpclient: nil request")
 	}
+	if ctx != nil {
+		original := r.Context()
+		defer r.SetContext(original)
+		r.SetContext(requestContext{Context: ctx, values: original})
+	}
+	if err := r.Context().Err(); err != nil {
+		return out, nil, err
+	}
+	restoreRetry := prepareRetry(r, false)
+	defer restoreRetry()
+
 	rawKind := rawKindOf[T]()
 	if rawKind == rawNone {
 		r.SetSuccessResult(&out)
 	}
 
 	resp := r.Do()
+	if err := r.Context().Err(); err != nil {
+		return out, resp, err
+	}
 	if resp.Err != nil {
 		return out, resp, resp.Err
 	}
@@ -503,45 +347,69 @@ func Do[T any](r *req.Request) (T, *req.Response, error) {
 	return out, resp, newHTTPError(resp)
 }
 
+// requestContext preserves values installed during req setup, including its request-scoped dump config.
+type requestContext struct {
+	context.Context
+	values context.Context
+}
+
+// Value gives the caller context priority over values installed during request setup.
+func (ctx requestContext) Value(key any) any {
+	if value := ctx.Context.Value(key); value != nil {
+		return value
+	}
+	return ctx.values.Value(key)
+}
+
+// Send returns the HTTP response when its headers arrive.
+// Every HTTP status is returned as a response. The caller must close its body.
+// Use Body, JSON, or Form to attach request data.
+// @group Requests
+//
+// Example: inspect status and headers
+//
+//	c := httpclient.New()
+//	res, err := c.Send(context.Background(), http.MethodGet, "https://httpbin.org/get")
+//	if err != nil {
+//		return
+//	}
+//	defer res.Body.Close()
+//	fmt.Println(res.StatusCode)
+//	// 200
+func (c *Client) Send(ctx context.Context, method, url string, opts ...Option) (*http.Response, error) {
+	_, request, err := prepareRequest(c, ctx, nil, opts)
+	if err != nil {
+		return nil, err
+	}
+	request.DisableAutoReadResponse()
+	restoreRetry := prepareRetry(request, true)
+	defer restoreRetry()
+
+	response, err := request.Send(method, url)
+	if err != nil {
+		closeResponseBody(response)
+		return nil, err
+	}
+	return response.Response, nil
+}
+
+// do decodes successful responses while retaining the client's configured status policy.
 func do[T any](client *Client, ctx context.Context, method, url string, body any, opts []Option) (T, *req.Response, error) {
 	var out T
 
-	if client == nil {
-		client = Default()
-	}
-	if len(opts) != 0 {
-		client = client.clone()
-		for _, opt := range opts {
-			if opt == nil {
-				continue
-			}
-			opt.applyClient(client)
-		}
-	}
-
-	req := client.req.R()
-	if ctx != nil {
-		req.SetContext(ctx)
-	}
-	if body != nil {
-		setBody(req, body)
-	}
-	for _, opt := range opts {
-		if opt == nil {
-			continue
-		}
-		opt.applyRequest(req)
-	}
-	if err, ok := req.Context().Value(dumpFileErrorKey{}).(error); ok {
+	client, request, err := prepareRequest(client, ctx, body, opts)
+	if err != nil {
 		return out, nil, err
 	}
+	restoreRetry := prepareRetry(request, false)
+	defer restoreRetry()
 
 	rawKind := rawKindOf[T]()
 	if rawKind == rawNone {
-		req.SetSuccessResult(&out)
+		request.SetSuccessResult(&out)
 	}
 
-	resp, err := send(req, method, url)
+	resp, err := request.Send(method, url)
 	if err != nil {
 		if resp != nil && resp.IsSuccessState() && rawKind == rawNone && isEmptyBody(resp) {
 			ensureNonNil(&out)
@@ -562,6 +430,43 @@ func do[T any](client *Client, ctx context.Context, method, url string, body any
 	return out, resp, client.mapError(resp)
 }
 
+// prepareRequest applies per-call settings without changing the reusable client's defaults.
+func prepareRequest(client *Client, ctx context.Context, body any, opts []Option) (*Client, *req.Request, error) {
+	if ctx != nil && ctx.Err() != nil {
+		return nil, nil, ctx.Err()
+	}
+	if client == nil {
+		client = Default()
+	}
+	if len(opts) != 0 {
+		client = client.clone()
+		for _, opt := range opts {
+			if opt == nil {
+				continue
+			}
+			opt.applyClient(client)
+		}
+	}
+
+	request := client.req.R()
+	if ctx != nil {
+		request.SetContext(ctx)
+	}
+	if body != nil {
+		setBody(request, body)
+	}
+	for _, opt := range opts {
+		if opt == nil {
+			continue
+		}
+		opt.applyRequest(request)
+	}
+	if err, ok := request.Context().Value(dumpFileErrorKey{}).(error); ok {
+		return nil, nil, err
+	}
+	return client, request, nil
+}
+
 func (c *Client) mapError(resp *req.Response) error {
 	if c.errorMapper != nil {
 		return c.errorMapper(resp)
@@ -578,24 +483,3 @@ const (
 	methodHead    = "HEAD"
 	methodOptions = "OPTIONS"
 )
-
-func send(r *req.Request, method, url string) (*req.Response, error) {
-	switch method {
-	case methodGet:
-		return r.Get(url)
-	case methodPost:
-		return r.Post(url)
-	case methodPut:
-		return r.Put(url)
-	case methodPatch:
-		return r.Patch(url)
-	case methodDelete:
-		return r.Delete(url)
-	case methodHead:
-		return r.Head(url)
-	case methodOptions:
-		return r.Options(url)
-	default:
-		return nil, fmt.Errorf("httpclient: unsupported method %s", method)
-	}
-}

@@ -3,11 +3,14 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Put issues a PUT request using the provided client.
-	// It remains available for compatibility; new code can use Client.Put.
+	// Client.Put offers the same operation as a method.
 
 	// Example: typed PUT
 	type UpdateUser struct {
@@ -18,7 +21,7 @@ func main() {
 	}
 
 	c := httpclient.New()
-	res, err := httpclient.Put[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
+	res, err := httpclient.Put[UpdateUser, UpdateUserResponse](context.Background(), c, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
 	if err != nil {
 		return
 	}

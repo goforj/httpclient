@@ -65,7 +65,7 @@ func TestNilClientUsesDefault(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	res, err := Get[string](nil, server.URL, nil)
+	res, err := Get[string](t.Context(), nil, server.URL, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -81,7 +81,7 @@ func TestDoErrorWithSuccessEmptyBody(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	res, err := Get[map[string]any](client, server.URL, Before(func(r *req.Request) {
+	res, err := Get[map[string]any](t.Context(), client, server.URL, Before(func(r *req.Request) {
 		r.OnAfterResponse(func(_ *req.Client, _ *req.Response) error {
 			return errors.New("after response")
 		})
@@ -105,7 +105,7 @@ func TestGetTypedSuccess(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	res, err := Get[user](client, server.URL+"/user")
+	res, err := Get[user](t.Context(), client, server.URL+"/user")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -126,7 +126,7 @@ func TestPostTypedSuccess(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	res, err := Post[createUser, user](client, server.URL, createUser{Name: "chris"})
+	res, err := Post[createUser, user](t.Context(), client, server.URL, createUser{Name: "chris"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -142,7 +142,7 @@ func TestRawString(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	res, err := Get[string](client, server.URL)
+	res, err := Get[string](t.Context(), client, server.URL)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -159,7 +159,7 @@ func TestHTTPError(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	_, err := Get[user](client, server.URL)
+	_, err := Get[user](t.Context(), client, server.URL)
 	if err == nil {
 		t.Fatal("expected error")
 	}
@@ -184,7 +184,7 @@ func TestErrorMapper(t *testing.T) {
 
 	sentinel := errors.New("mapped")
 	client := New()
-	_, err := Get[user](client, server.URL, ErrorMapper(func(resp *req.Response) error {
+	_, err := Get[user](t.Context(), client, server.URL, ErrorMapper(func(resp *req.Response) error {
 		return sentinel
 	}))
 	if !errors.Is(err, sentinel) {
@@ -202,7 +202,7 @@ func TestHeadRequest(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	_, err := Head[string](client, server.URL)
+	_, err := Head[string](t.Context(), client, server.URL)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -218,7 +218,7 @@ func TestOptionsRequest(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	_, err := Options[string](client, server.URL)
+	_, err := Options[string](t.Context(), client, server.URL)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -235,7 +235,7 @@ func TestHeadCtxRequest(t *testing.T) {
 
 	ctx := context.Background()
 	client := New()
-	_, err := HeadCtx[string](client, ctx, server.URL)
+	_, err := Head[string](ctx, client, server.URL)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -252,7 +252,7 @@ func TestOptionsCtxRequest(t *testing.T) {
 
 	ctx := context.Background()
 	client := New()
-	_, err := OptionsCtx[string](client, ctx, server.URL)
+	_, err := Options[string](ctx, client, server.URL)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -276,7 +276,7 @@ func TestOptionsApplied(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	res, err := Get[user](
+	res, err := Get[user](t.Context(),
 		client,
 		server.URL+"/users/{id}",
 		Path("id", 123).Query("q", "ok", "ok2", "1").Header("X-Test", "1"),
@@ -298,7 +298,7 @@ func TestResultResponse(t *testing.T) {
 
 	req := req.C().R().SetURL(server.URL)
 	req.Method = http.MethodGet
-	body, rawResp, err := Do[user](req)
+	body, rawResp, err := Do[user](t.Context(), req)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -314,7 +314,7 @@ func TestResultResponse(t *testing.T) {
 }
 
 func TestDoNilRequest(t *testing.T) {
-	_, _, err := Do[string](nil)
+	_, _, err := Do[string](t.Context(), nil)
 	if err == nil {
 		t.Fatal("expected error for nil request")
 	}
@@ -328,7 +328,7 @@ func TestDoHTTPError(t *testing.T) {
 
 	req := req.C().R().SetURL(server.URL)
 	req.Method = http.MethodGet
-	_, _, err := Do[string](req)
+	_, _, err := Do[string](t.Context(), req)
 	var httpErr *HTTPError
 	if !errors.As(err, &httpErr) {
 		t.Fatalf("expected HTTPError, got %T", err)
@@ -338,7 +338,7 @@ func TestDoHTTPError(t *testing.T) {
 func TestDoRequestError(t *testing.T) {
 	req := req.C().R().SetURL("http://127.0.0.1:0")
 	req.Method = http.MethodGet
-	_, _, err := Do[string](req)
+	_, _, err := Do[string](t.Context(), req)
 	if err == nil {
 		t.Fatal("expected request error")
 	}
@@ -352,7 +352,7 @@ func TestDoRawStringSuccess(t *testing.T) {
 
 	req := req.C().R().SetURL(server.URL)
 	req.Method = http.MethodGet
-	res, _, err := Do[string](req)
+	res, _, err := Do[string](t.Context(), req)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -369,7 +369,7 @@ func TestDoEmptyBodyEnsuresNonNil(t *testing.T) {
 
 	req := req.C().R().SetURL(server.URL)
 	req.Method = http.MethodGet
-	res, _, err := Do[map[string]any](req)
+	res, _, err := Do[map[string]any](t.Context(), req)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -385,7 +385,7 @@ func TestEmptySliceOnEmptyBody(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	res, err := Get[[]user](client, server.URL)
+	res, err := Get[[]user](t.Context(), client, server.URL)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -417,7 +417,7 @@ func TestRequestMethods(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	_, err := Put[createUser, user](client, server.URL, createUser{Name: "ok"})
+	_, err := Put[createUser, user](t.Context(), client, server.URL, createUser{Name: "ok"})
 	if err != nil {
 		t.Fatalf("put error: %v", err)
 	}
@@ -425,7 +425,7 @@ func TestRequestMethods(t *testing.T) {
 		t.Fatalf("method = %q", gotMethod)
 	}
 
-	_, err = Patch[createUser, user](client, server.URL, createUser{Name: "ok"})
+	_, err = Patch[createUser, user](t.Context(), client, server.URL, createUser{Name: "ok"})
 	if err != nil {
 		t.Fatalf("patch error: %v", err)
 	}
@@ -433,7 +433,7 @@ func TestRequestMethods(t *testing.T) {
 		t.Fatalf("method = %q", gotMethod)
 	}
 
-	_, err = Delete[user](client, server.URL)
+	_, err = Delete[user](t.Context(), client, server.URL)
 	if err != nil {
 		t.Fatalf("delete error: %v", err)
 	}
@@ -451,27 +451,27 @@ func TestContextMethods(t *testing.T) {
 	ctx := context.Background()
 
 	client := New()
-	if _, err := GetCtx[user](client, ctx, server.URL); err != nil {
+	if _, err := Get[user](ctx, client, server.URL); err != nil {
 		t.Fatalf("getctx error: %v", err)
 	}
-	if _, err := PostCtx[createUser, user](client, ctx, server.URL, createUser{Name: "ctx"}); err != nil {
+	if _, err := Post[createUser, user](ctx, client, server.URL, createUser{Name: "ctx"}); err != nil {
 		t.Fatalf("postctx error: %v", err)
 	}
-	if _, err := PutCtx[createUser, user](client, ctx, server.URL, createUser{Name: "ctx"}); err != nil {
+	if _, err := Put[createUser, user](ctx, client, server.URL, createUser{Name: "ctx"}); err != nil {
 		t.Fatalf("putctx error: %v", err)
 	}
-	if _, err := PatchCtx[createUser, user](client, ctx, server.URL, createUser{Name: "ctx"}); err != nil {
+	if _, err := Patch[createUser, user](ctx, client, server.URL, createUser{Name: "ctx"}); err != nil {
 		t.Fatalf("patchctx error: %v", err)
 	}
-	if _, err := DeleteCtx[user](client, ctx, server.URL); err != nil {
+	if _, err := Delete[user](ctx, client, server.URL); err != nil {
 		t.Fatalf("deletectx error: %v", err)
 	}
 }
 
-func TestSendUnknownMethod(t *testing.T) {
-	_, err := send(req.C().R(), "TRACE-UNKNOWN", "http://example.com")
+func TestSendInvalidMethod(t *testing.T) {
+	_, err := New().Send(t.Context(), "invalid method", "http://example.com")
 	if err == nil {
-		t.Fatalf("expected error for unsupported method")
+		t.Fatalf("expected error for invalid method")
 	}
 }
 
@@ -486,7 +486,7 @@ func TestDoIgnoresAfterResponseErrorOnEmptyBody(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	_, err := Get[user](client, server.URL, Before(func(r *req.Request) {
+	_, err := Get[user](t.Context(), client, server.URL, Before(func(r *req.Request) {
 		r.OnAfterResponse(func(_ *req.Client, _ *req.Response) error {
 			return errors.New("after response error")
 		})
@@ -516,7 +516,7 @@ func TestGetSkipsNilOption(t *testing.T) {
 	t.Cleanup(server.Close)
 
 	client := New()
-	_, err := Get[user](client, server.URL, nil)
+	_, err := Get[user](t.Context(), client, server.URL, nil)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

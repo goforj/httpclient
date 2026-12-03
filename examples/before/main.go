@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 )
@@ -13,7 +14,7 @@ func main() {
 
 	// Example: mutate req.Request
 	c := httpclient.New()
-	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/get", httpclient.Before(func(r *req.Request) {
+	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get", httpclient.Before(func(r *req.Request) {
 		r.EnableDump()
 	}))
 	httpclient.Dump(res) // dumps map[string]any

@@ -3,7 +3,10 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Options issues an OPTIONS request using the provided client.
@@ -11,7 +14,7 @@ func main() {
 
 	// Example: OPTIONS request
 	c := httpclient.New()
-	_, err := httpclient.Options[string](c, "https://httpbin.org/get")
+	_, err := httpclient.Options[string](context.Background(), c, "https://httpbin.org/get")
 	if err != nil {
 		return
 	}
