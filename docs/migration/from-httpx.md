@@ -12,7 +12,7 @@ go get github.com/goforj/httpclient
 
 Change imports from `github.com/goforj/httpx/v2` to `github.com/goforj/httpclient` and change package qualifiers from `httpx.` to `httpclient.`. The typed `Client` methods, package-level helpers, and `req` accessors keep their signatures.
 
-Run `go mod tidy` and `go test ./...`. If your code checks error text that starts with `httpx:`, update the prefix to `httpclient:`.
+Run `go mod tidy` and `go test ./...`. If your code checks error text that starts with `httpx:`, update the prefix to `httpclient:`. If your service filters requests by user agent, its default value now identifies `httpclient`.
 
 ## Keep an Existing Httpx Dependency
 

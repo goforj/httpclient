@@ -532,6 +532,9 @@ func do[T any](client *Client, ctx context.Context, method, url string, body any
 		}
 		opt.applyRequest(req)
 	}
+	if err, ok := req.Context().Value(dumpFileErrorKey{}).(error); ok {
+		return out, nil, err
+	}
 
 	rawKind := rawKindOf[T]()
 	if rawKind == rawNone {

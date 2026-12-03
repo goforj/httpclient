@@ -16,7 +16,7 @@ Send HTTP requests, decode responses into Go types, and configure retries and au
 <!-- goforj:release-badges:end -->
     <a href="https://codecov.io/gh/goforj/httpclient"><img src="https://codecov.io/gh/goforj/httpclient/graph/badge.svg" alt="Coverage"></a>
 <!-- test-count:embed:start -->
-    <img src="https://img.shields.io/badge/tests-270-brightgreen" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-272-brightgreen" alt="Tests">
 <!-- test-count:embed:end -->
 
 </p>
@@ -116,6 +116,7 @@ See [Migrate from Httpx](docs/migration/from-httpx.md) for the import change and
 | **Debugging** | [Dump](#dump) · [DumpAll](#dumpall) · [DumpEachRequest](#dumpeachrequest) · [DumpEachRequestTo](#dumpeachrequestto) · [DumpTo](#dumpto) · [DumpToFile](#dumptofile) · [EnableDump](#enabledump) · [Trace](#trace) · [TraceAll](#traceall) |
 | **Download Options** | [OutputFile](#outputfile) |
 | **Errors** | [HTTPError.Error](#httperror-error) |
+| **Other** | [OptionBuilder.DumpToFile](#optionbuilder-dumptofile) · [dumpFileWriter.Write](#dumpfilewriter-write) |
 | **Request Composition** | [Body](#body) · [Form](#form) · [Header](#header) · [Headers](#headers) · [JSON](#json) · [Path](#path) · [Paths](#paths) · [Queries](#queries) · [Query](#query) · [UserAgent](#useragent) |
 | **Request Control** | [Before](#before) · [Timeout](#timeout) |
 | **Requests** | [Client.Delete](#client-delete) · [Client.Get](#client-get) · [Client.Head](#client-head) · [Client.Options](#client-options) · [Client.Patch](#client-patch) · [Client.Post](#client-post) · [Client.Put](#client-put) · [Delete](#delete) · [Do](#do) · [Get](#get) · [Head](#head) · [Options](#options) · [Patch](#patch) · [Post](#post) · [Put](#put) |
@@ -564,6 +565,16 @@ if errors.As(err, &httpErr) {
 	_ = httpErr.StatusCode
 }
 ```
+
+## Other
+
+### <a id="optionbuilder-dumptofile"></a>OptionBuilder.DumpToFile
+
+DumpToFile configures file output for one request and releases the file after each write.
+
+### <a id="dumpfilewriter-write"></a>dumpFileWriter.Write
+
+Write closes the file after each chunk because a caller may read a streamed response later.
 
 ## Request Composition
 

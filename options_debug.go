@@ -1,7 +1,10 @@
 package httpclient
 
 import (
+	"context"
+	"errors"
 	"io"
+	"os"
 
 	"github.com/imroc/req/v3"
 )
@@ -67,10 +70,34 @@ func DumpToFile(filename string) OptionBuilder {
 	return OptionBuilder{}.DumpToFile(filename)
 }
 
+// DumpToFile configures file output for one request and releases the file after each write.
 func (b OptionBuilder) DumpToFile(filename string) OptionBuilder {
 	return b.add(requestOnly(func(r *req.Request) {
-		r.EnableDumpToFile(filename)
+		file, err := os.Create(filename)
+		if file != nil {
+			err = file.Close()
+		}
+		if err != nil {
+			r.SetContext(context.WithValue(r.Context(), dumpFileErrorKey{}, err))
+			return
+		}
+		r.EnableDumpTo(dumpFileWriter(filename))
 	}))
+}
+
+type dumpFileErrorKey struct{}
+
+// dumpFileWriter appends dump chunks without holding a file open between writes.
+type dumpFileWriter string
+
+// Write closes the file after each chunk because a caller may read a streamed response later.
+func (path dumpFileWriter) Write(data []byte) (int, error) {
+	file, err := os.OpenFile(string(path), os.O_WRONLY|os.O_APPEND, 0)
+	if err != nil {
+		return 0, err
+	}
+	written, err := file.Write(data)
+	return written, errors.Join(err, file.Close())
 }
 
 // DumpAll enables req's client-level dump output for all requests.
