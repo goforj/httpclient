@@ -14,6 +14,6 @@ func main() {
 	// Example: download to file
 	c := httpclient.New()
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/bytes/1024", httpclient.OutputFile("/tmp/file.bin"))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 }

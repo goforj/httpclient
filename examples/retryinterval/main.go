@@ -20,7 +20,7 @@ func main() {
 		return time.Duration(attempt) * 100 * time.Millisecond
 	}))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }
@@ -29,7 +29,7 @@ func main() {
 	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 		return time.Duration(attempt) * 100 * time.Millisecond
 	}))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }

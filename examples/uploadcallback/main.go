@@ -25,7 +25,7 @@ func main() {
 			}
 		}),
 	)
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   files => #map[string]interface {} {
 	//     file => "<file>" #string

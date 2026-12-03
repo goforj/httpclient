@@ -18,7 +18,7 @@ func main() {
 
 	c := httpclient.New()
 	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.JSON(Payload{Name: "Ana"}))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   json => #map[string]interface {} {
 	//     name => "Ana" #string

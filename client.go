@@ -132,7 +132,7 @@ func (c *Client) clone() *Client {
 // Example: bind to a string body
 //
 //	resString, _ := httpclient.Get[string](context.Background(), c, "https://httpbin.org/uuid")
-//	println(resString) // dumps string
+//	println(resString)
 //	// {
 //	//   "uuid": "becbda6d-9950-4966-ae23-0369617ba065"
 //	// }
@@ -159,7 +159,7 @@ func Get[T any](ctx context.Context, client *Client, url string, opts ...Option)
 //	if err != nil {
 //		return
 //	}
-//	httpclient.Dump(res) // dumps CreateUserResponse
+//	httpclient.Dump(res)
 //	// #CreateUserResponse {
 //	//   JSON => #CreateUser {
 //	//     Name => "Ana" #string
@@ -188,7 +188,7 @@ func Post[In any, Out any](ctx context.Context, client *Client, url string, body
 //	if err != nil {
 //		return
 //	}
-//	httpclient.Dump(res) // dumps UpdateUserResponse
+//	httpclient.Dump(res)
 //	// #UpdateUserResponse {
 //	//   JSON => #UpdateUser {
 //	//     Name => "Ana" #string
@@ -217,7 +217,7 @@ func Put[In any, Out any](ctx context.Context, client *Client, url string, body 
 //	if err != nil {
 //		return
 //	}
-//	httpclient.Dump(res) // dumps UpdateUserResponse
+//	httpclient.Dump(res)
 //	// #UpdateUserResponse {
 //	//   JSON => #UpdateUser {
 //	//     Name => "Ana" #string
@@ -243,7 +243,7 @@ func Patch[In any, Out any](ctx context.Context, client *Client, url string, bod
 //	if err != nil {
 //		return
 //	}
-//	httpclient.Dump(res) // dumps DeleteResponse
+//	httpclient.Dump(res)
 //	// #DeleteResponse {
 //	//   URL => "https://httpbin.org/delete" #string
 //	// }
@@ -298,7 +298,7 @@ func Options[T any](ctx context.Context, client *Client, url string, opts ...Opt
 //	if err != nil {
 //		return
 //	}
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     X-Trace => "1" #string

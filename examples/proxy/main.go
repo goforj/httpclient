@@ -14,6 +14,6 @@ func main() {
 	// Example: set proxy URL
 	c := httpclient.New(httpclient.Proxy("http://localhost:8080"))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 }

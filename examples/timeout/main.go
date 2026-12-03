@@ -16,11 +16,11 @@ func main() {
 	// Apply to all requests
 	c := httpclient.New(httpclient.Timeout(2 * time.Second))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/delay/2")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 
 	// Apply to a single request
 	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/delay/2", httpclient.Timeout(2*time.Second))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 }

@@ -19,7 +19,7 @@ import (
 //
 //	c := httpclient.New()
 //	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.File("file", "/tmp/report.txt"))
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "hello" #string
@@ -46,7 +46,7 @@ func (b OptionBuilder) File(paramName, filePath string) OptionBuilder {
 //		"fileA": "/tmp/a.txt",
 //		"fileB": "/tmp/b.txt",
 //	}))
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     fileA => "hello" #string
@@ -71,7 +71,7 @@ func (b OptionBuilder) Files(files map[string]string) OptionBuilder {
 //
 //	c := httpclient.New()
 //	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileBytes("file", "report.txt", []byte("hello")))
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "hello" #string
@@ -102,7 +102,7 @@ func (b OptionBuilder) FileBytes(paramName, filename string, content []byte) Opt
 //
 //	c := httpclient.New()
 //	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileReader("file", "report.txt", strings.NewReader("hello")))
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "hello" #string
@@ -164,7 +164,7 @@ func (b OptionBuilder) FileReader(paramName, filename string, reader io.Reader) 
 //			}
 //		}),
 //	)
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "<file>" #string
@@ -233,7 +233,7 @@ func (b OptionBuilder) UploadCallback(callback req.UploadCallback) OptionBuilder
 //			}
 //		}, 200*time.Millisecond),
 //	)
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "<file>" #string
@@ -296,7 +296,7 @@ func (b OptionBuilder) UploadCallbackWithInterval(callback req.UploadCallback, m
 //		httpclient.File("file", "/tmp/report.bin"),
 //		httpclient.UploadProgress(),
 //	)
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "<file>" #string

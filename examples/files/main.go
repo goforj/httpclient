@@ -17,7 +17,7 @@ func main() {
 		"fileA": "/tmp/a.txt",
 		"fileB": "/tmp/b.txt",
 	}))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   files => #map[string]interface {} {
 	//     fileA => "hello" #string

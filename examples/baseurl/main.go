@@ -14,7 +14,7 @@ func main() {
 	// Example: client base URL
 	c := httpclient.New(httpclient.BaseURL("https://httpbin.org"))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "/uuid")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }

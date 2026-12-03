@@ -16,7 +16,7 @@ func main() {
 	var buf bytes.Buffer
 	c := httpclient.New(httpclient.DumpEachRequestTo(&buf))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }
