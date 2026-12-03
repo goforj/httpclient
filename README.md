@@ -185,14 +185,6 @@ curl -siS 'https://httpbin.org/base64/aGVsbG8='
 
 Unset `HTTP_TRACE` to disable those dumps. Any set value enables them, and the headers and bodies may contain credentials.
 
-## Development
-
-Run `make test` and `make vet` from the repository root. After changing GoDoc examples or the examples embedded above, run `make generate` to refresh the README and example programs.
-
-The test suite compiles the [example programs](./examples). It also runs the retry, error handling, and testing examples against the recording transport and checks their output.
-
-See the migration guide for [switching to client methods](docs/migration/from-httpx.md#switch-to-client-methods) and [migrating from Httpx](docs/migration/from-httpx.md).
-
 <!-- api:embed:start -->
 
 ## API Index
@@ -1396,3 +1388,17 @@ httpclient.Dump(res["files"])
 // }
 ```
 <!-- api:embed:end -->
+
+## Development
+
+Run these commands from the repository root.
+
+```sh
+make test     # Run tests and compile the examples.
+make vet      # Run static checks.
+make generate # Refresh the README and example programs.
+```
+
+Edit GoDoc for the API examples and the programs in `examples/quick-start` and `examples/testing` for their embedded snippets. The test suite checks the output of examples that use the recording transport. Run `make help` for the full list of targets.
+
+See the migration guide for [switching to client methods](docs/migration/from-httpx.md#switch-to-client-methods) and [migrating from Httpx](docs/migration/from-httpx.md).
