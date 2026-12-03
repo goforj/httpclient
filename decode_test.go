@@ -91,7 +91,6 @@ func testRawResponseType[T any](t *testing.T, url string, want T) {
 		name string
 		call func() (T, error)
 	}{
-		{"function", func() (T, error) { return Get[T](t.Context(), client, url) }},
 		{"method", func() (T, error) { return client.Get[T](t.Context(), url) }},
 		{"do", func() (T, error) {
 			r := client.Raw().R().SetURL(url)

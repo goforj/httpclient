@@ -13,7 +13,7 @@ func main() {
 
 	// Example: client base URL
 	c := httpclient.New(httpclient.BaseURL("https://httpbin.org"))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "/uuid")
+	res, _ := c.Get[map[string]any](context.Background(), "/uuid")
 	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string

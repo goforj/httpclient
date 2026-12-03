@@ -5,8 +5,8 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"github.com/goforj/httpclient"
+	"log"
 )
 
 func main() {
@@ -23,8 +23,12 @@ func main() {
 	c := httpclient.New()
 	res, err := c.Post[CreateUserResponse](context.Background(), "https://httpbin.org/post", CreateUser{Name: "Ana"})
 	if err != nil {
-		return
+		log.Fatal(err)
 	}
-	fmt.Println(res.JSON.Name)
-	// Ana
+	httpclient.Dump(res)
+	// #main.CreateUserResponse {
+	//   +JSON   => #main.CreateUser {
+	//     +Name => "Ana" #string
+	//   }
+	// }
 }

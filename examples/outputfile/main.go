@@ -13,7 +13,7 @@ func main() {
 
 	// Example: download to file
 	c := httpclient.New()
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/bytes/1024", httpclient.OutputFile("/tmp/file.bin"))
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/bytes/1024", httpclient.OutputFile("/tmp/file.bin"))
 	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 }

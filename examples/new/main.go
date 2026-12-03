@@ -4,47 +4,16 @@
 package main
 
 import (
-	"bytes"
-	"fmt"
 	"github.com/goforj/httpclient"
-	"github.com/imroc/req/v3"
-	"net/http"
 	"time"
 )
 
 func main() {
-	// New creates a client with opinionated defaults and optional overrides.
+	// New creates a reusable client with optional defaults for each request.
 
-	// Example: configure all client options
-	var buf bytes.Buffer
-	_ = httpclient.New(httpclient.
-		BaseURL("https://httpbin.org").
-		Timeout(5*time.Second).
-		Header("X-Trace", "1").
-		Header("Accept", "application/json").
-		Transport(http.RoundTripper(http.DefaultTransport)).
-		Middleware(func(_ *req.Client, r *req.Request) error {
-			r.SetHeader("X-Middleware", "1")
-			return nil
-		}).
-		ErrorMapper(func(resp *req.Response) error {
-			return fmt.Errorf("status %d", resp.StatusCode)
-		}).
-		DumpAll().
-		DumpEachRequest().
-		DumpEachRequestTo(&buf).
-		Retry(func(rc *req.Client) {
-			rc.SetCommonRetryCount(2)
-		}).
-		RetryCount(2).
-		RetryFixedInterval(200*time.Millisecond).
-		RetryBackoff(100*time.Millisecond, 2*time.Second).
-		RetryInterval(func(_ *req.Response, attempt int) time.Duration {
-			return time.Duration(attempt) * 100 * time.Millisecond
-		}).
-		RetryCondition(func(resp *req.Response, _ error) bool {
-			return resp != nil && resp.StatusCode == 503
-		}).
-		RetryHook(func(_ *req.Response, _ error) {}),
+	// Example: configure a base URL and timeout
+	_ = httpclient.New(
+		httpclient.BaseURL("https://api.github.com"),
+		httpclient.Timeout(5*time.Second),
 	)
 }

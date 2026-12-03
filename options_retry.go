@@ -6,29 +6,13 @@ import (
 	"github.com/imroc/req/v3"
 )
 
-// RetryCount enables retry for a request and sets the maximum retry count.
-// Default behavior from req: retries are disabled (count = 0). When enabled,
-// retries happen only on request errors unless RetryCondition is set, and the
-// default interval is a fixed 100ms between attempts.
+// RetryCount sets the maximum number of retries after the first attempt.
+// It defaults to zero. With retries enabled, the default policy retries transport errors with a fixed 100ms delay.
 // @group Retry
 //
-// Applies to both client defaults and individual requests.
-// Example: retry count
+// Example: allow up to two retries
 //
-//	// Apply to all requests
-//	c := httpclient.New(httpclient.RetryCount(2))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
-//
-//	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryCount(2))
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	_ = httpclient.New(httpclient.RetryCount(2))
 func RetryCount(count int) OptionBuilder {
 	return OptionBuilder{}.RetryCount(count)
 }
@@ -44,27 +28,12 @@ func (b OptionBuilder) RetryCount(count int) OptionBuilder {
 	))
 }
 
-// RetryFixedInterval sets a fixed retry interval for a request.
-// Overrides the req default interval (fixed 100ms).
+// RetryFixedInterval sets the delay between retry attempts.
 // @group Retry
 //
-// Applies to both client defaults and individual requests.
-// Example: retry interval
+// Example: wait 200ms between retries
 //
-//	// Apply to all requests
-//	c := httpclient.New(httpclient.RetryFixedInterval(200 * time.Millisecond))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
-//
-//	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryFixedInterval(200*time.Millisecond))
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	_ = httpclient.New(httpclient.RetryCount(2).RetryFixedInterval(200*time.Millisecond))
 func RetryFixedInterval(interval time.Duration) OptionBuilder {
 	return OptionBuilder{}.RetryFixedInterval(interval)
 }
@@ -80,27 +49,12 @@ func (b OptionBuilder) RetryFixedInterval(interval time.Duration) OptionBuilder 
 	))
 }
 
-// RetryBackoff sets a capped exponential backoff retry interval for a request.
-// Overrides the req default interval (fixed 100ms) with jittered backoff.
+// RetryBackoff sets a capped exponential backoff with jitter between retry attempts.
 // @group Retry
 //
-// Applies to both client defaults and individual requests.
-// Example: retry backoff
+// Example: configure backoff
 //
-//	// Apply to all requests
-//	c := httpclient.New(httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
-//
-//	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	_ = httpclient.New(httpclient.RetryCount(2).RetryBackoff(100*time.Millisecond, 2*time.Second))
 func RetryBackoff(min, max time.Duration) OptionBuilder {
 	return OptionBuilder{}.RetryBackoff(min, max)
 }
@@ -116,31 +70,14 @@ func (b OptionBuilder) RetryBackoff(min, max time.Duration) OptionBuilder {
 	))
 }
 
-// RetryInterval sets a custom retry interval function for a request.
-// Overrides the req default interval (fixed 100ms).
+// RetryInterval sets a function that computes the delay before each retry.
 // @group Retry
 //
-// Applies to both client defaults and individual requests.
-// Example: custom retry interval
+// Example: increase the delay with each retry
 //
-//	// Apply to all requests
-//	c := httpclient.New(httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
+//	_ = httpclient.New(httpclient.RetryCount(2).RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 //		return time.Duration(attempt) * 100 * time.Millisecond
 //	}))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
-//
-//	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
-//		return time.Duration(attempt) * 100 * time.Millisecond
-//	}))
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
 func RetryInterval(fn req.GetRetryIntervalFunc) OptionBuilder {
 	return OptionBuilder{}.RetryInterval(fn)
 }
@@ -156,27 +93,32 @@ func (b OptionBuilder) RetryInterval(fn req.GetRetryIntervalFunc) OptionBuilder 
 	))
 }
 
-// RetryCondition sets the retry condition for a request.
-// Overrides the default behavior (retry only when a request error occurs).
+// RetryCondition replaces the default retry condition for a request.
+// Set RetryCount to enable retries. A transport failure can leave the HTTP response absent.
 // @group Retry
 //
-// Applies to both client defaults and individual requests.
-// Example: retry on 503
+// Example: retry once after a 503 response
 //
-//	// Apply to all requests
-//	c := httpclient.New(httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
-//		return resp != nil && resp.StatusCode == 503
-//	}))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/503")
-//	httpclient.Dump(res)
-//	// map[string]interface {}(nil)
-//
-//	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/503", httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
-//		return resp != nil && resp.StatusCode == 503
-//	}))
-//	httpclient.Dump(res)
-//	// map[string]interface {}(nil)
+//	var transport httpclienttest.Transport
+//	transport.Respond(http.MethodGet, "/orders/42",
+//		httpclienttest.Response{StatusCode: http.StatusServiceUnavailable},
+//		httpclienttest.Response{Body: []byte("shipped")},
+//	)
+//	client := httpclient.New(
+//		httpclient.BaseURL("https://api.example.test"),
+//		httpclient.Transport(&transport),
+//		httpclient.RetryCount(1),
+//		httpclient.RetryFixedInterval(0),
+//		httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
+//			return resp != nil && resp.Response != nil && resp.StatusCode == http.StatusServiceUnavailable
+//		}),
+//	)
+//	body, err := client.Get[string](context.Background(), "/orders/42")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	fmt.Printf("%s after %d attempts\n", body, len(transport.Requests()))
+//	// shipped after 2 attempts
 func RetryCondition(condition req.RetryConditionFunc) OptionBuilder {
 	return OptionBuilder{}.RetryCondition(condition)
 }
@@ -192,27 +134,14 @@ func (b OptionBuilder) RetryCondition(condition req.RetryConditionFunc) OptionBu
 	))
 }
 
-// RetryHook registers a retry hook for a request.
-// Runs before each retry attempt; no hooks are configured by default.
+// RetryHook registers a callback that runs before each retry attempt.
 // @group Retry
 //
-// Applies to both client defaults and individual requests.
-// Example: hook on retry
+// Example: log the error before a retry
 //
-//	// Apply to all requests
-//	c := httpclient.New(httpclient.RetryHook(func(_ *req.Response, _ error) {}))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
-//
-//	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryHook(func(_ *req.Response, _ error) {}))
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	_ = httpclient.New(httpclient.RetryCount(2).RetryHook(func(_ *req.Response, err error) {
+//		fmt.Printf("retrying after %v\n", err)
+//	}))
 func RetryHook(hook req.RetryHookFunc) OptionBuilder {
 	return OptionBuilder{}.RetryHook(hook)
 }

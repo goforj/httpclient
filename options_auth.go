@@ -14,7 +14,7 @@ import (
 //
 //	// Apply to all requests
 //	c := httpclient.New(httpclient.Auth("Token", "abc123"))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/headers")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
@@ -23,7 +23,7 @@ import (
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Auth("Token", "abc123"))
+//	res, _ = c.Get[map[string]any](context.Background(), "https://httpbin.org/headers", httpclient.Auth("Token", "abc123"))
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
@@ -54,7 +54,7 @@ func (b OptionBuilder) Auth(scheme, token string) OptionBuilder {
 //
 //	// Apply to all requests
 //	c := httpclient.New(httpclient.Bearer("token"))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/headers")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
@@ -63,7 +63,7 @@ func (b OptionBuilder) Auth(scheme, token string) OptionBuilder {
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Bearer("token"))
+//	res, _ = c.Get[map[string]any](context.Background(), "https://httpbin.org/headers", httpclient.Bearer("token"))
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
@@ -94,7 +94,7 @@ func (b OptionBuilder) Bearer(token string) OptionBuilder {
 //
 //	// Apply to all requests
 //	c := httpclient.New(httpclient.Basic("user", "pass"))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/headers")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
@@ -103,7 +103,7 @@ func (b OptionBuilder) Bearer(token string) OptionBuilder {
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Basic("user", "pass"))
+//	res, _ = c.Get[map[string]any](context.Background(), "https://httpbin.org/headers", httpclient.Basic("user", "pass"))
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {

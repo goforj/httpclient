@@ -15,12 +15,12 @@ func main() {
 	// Example: timeout
 	// Apply to all requests
 	c := httpclient.New(httpclient.Timeout(2 * time.Second))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/delay/2")
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/delay/2")
 	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 
 	// Apply to a single request
-	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/delay/2", httpclient.Timeout(2*time.Second))
+	res, _ = c.Get[map[string]any](context.Background(), "https://httpbin.org/delay/2", httpclient.Timeout(2*time.Second))
 	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 }

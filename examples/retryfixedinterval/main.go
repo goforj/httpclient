@@ -4,28 +4,13 @@
 package main
 
 import (
-	"context"
 	"github.com/goforj/httpclient"
 	"time"
 )
 
 func main() {
-	// RetryFixedInterval sets a fixed retry interval for a request.
-	// Overrides the req default interval (fixed 100ms).
+	// RetryFixedInterval sets the delay between retry attempts.
 
-	// Example: retry interval
-	// Apply to all requests
-	c := httpclient.New(httpclient.RetryFixedInterval(200 * time.Millisecond))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
-
-	// Apply to a single request
-	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryFixedInterval(200*time.Millisecond))
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
+	// Example: wait 200ms between retries
+	_ = httpclient.New(httpclient.RetryCount(2).RetryFixedInterval(200 * time.Millisecond))
 }

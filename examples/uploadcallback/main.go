@@ -8,15 +8,16 @@ import (
 	"fmt"
 	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
+	"log"
 )
 
 func main() {
 	// UploadCallback registers a callback for upload progress.
 
 	// Example: track upload progress
-	c := httpclient.New()
-	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
-		httpclient.File("file", "/tmp/report.bin"),
+	client := httpclient.New()
+	res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+		httpclient.FileBytes("file", "report.txt", []byte("hello")),
 		httpclient.UploadCallback(func(info req.UploadInfo) {
 			percent := float64(info.UploadedSize) / float64(info.FileSize) * 100
 			fmt.Printf("\rprogress: %.1f%%", percent)
@@ -25,10 +26,11 @@ func main() {
 			}
 		}),
 	)
-	httpclient.Dump(res)
+	if err != nil {
+		log.Fatal(err)
+	}
+	httpclient.Dump(res["files"])
 	// #map[string]interface {} {
-	//   files => #map[string]interface {} {
-	//     file => "<file>" #string
-	//   }
+	//    file => "hello" #string
 	// }
 }

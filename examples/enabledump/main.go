@@ -13,7 +13,7 @@ func main() {
 
 	// Example: dump a single request
 	c := httpclient.New()
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.EnableDump())
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.EnableDump())
 	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string

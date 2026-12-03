@@ -15,7 +15,7 @@ func main() {
 	// Example: dump each request to a buffer
 	var buf bytes.Buffer
 	c := httpclient.New(httpclient.DumpEachRequestTo(&buf))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
 	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string

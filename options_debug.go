@@ -16,7 +16,7 @@ import (
 // Example: dump a single request
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.EnableDump())
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.EnableDump())
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -39,7 +39,7 @@ func (b OptionBuilder) EnableDump() OptionBuilder {
 //
 //	var buf bytes.Buffer
 //	c := httpclient.New()
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.DumpTo(&buf))
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.DumpTo(&buf))
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -61,7 +61,7 @@ func (b OptionBuilder) DumpTo(output io.Writer) OptionBuilder {
 // Example: dump to a file
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.DumpToFile("httpclient.dump"))
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.DumpToFile("httpclient.dump"))
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -71,6 +71,7 @@ func DumpToFile(filename string) OptionBuilder {
 }
 
 // DumpToFile configures file output for one request and releases the file after each write.
+// @group Debugging
 func (b OptionBuilder) DumpToFile(filename string) OptionBuilder {
 	return b.add(requestOnly(func(r *req.Request) {
 		file, err := os.Create(filename)
@@ -107,7 +108,7 @@ func (path dumpFileWriter) Write(data []byte) (int, error) {
 // Example: dump every request and response
 //
 //	c := httpclient.New(httpclient.DumpAll())
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -129,7 +130,7 @@ func (b OptionBuilder) DumpAll() OptionBuilder {
 // Example: dump each request as it is sent
 //
 //	c := httpclient.New(httpclient.DumpEachRequest())
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -152,7 +153,7 @@ func (b OptionBuilder) DumpEachRequest() OptionBuilder {
 //
 //	var buf bytes.Buffer
 //	c := httpclient.New(httpclient.DumpEachRequestTo(&buf))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -185,7 +186,7 @@ func (b OptionBuilder) DumpEachRequestTo(output io.Writer) OptionBuilder {
 // Example: trace a single request
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.Trace())
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.Trace())
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -207,7 +208,7 @@ func (b OptionBuilder) Trace() OptionBuilder {
 // Example: trace all requests
 //
 //	c := httpclient.New(httpclient.TraceAll())
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string

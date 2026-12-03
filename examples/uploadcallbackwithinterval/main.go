@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
+	"log"
 	"time"
 )
 
@@ -15,9 +16,9 @@ func main() {
 	// UploadCallbackWithInterval registers a callback for upload progress with a minimum interval.
 
 	// Example: throttle upload progress updates
-	c := httpclient.New()
-	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
-		httpclient.File("file", "/tmp/report.bin"),
+	client := httpclient.New()
+	res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+		httpclient.FileBytes("file", "report.txt", []byte("hello")),
 		httpclient.UploadCallbackWithInterval(func(info req.UploadInfo) {
 			percent := float64(info.UploadedSize) / float64(info.FileSize) * 100
 			fmt.Printf("\rprogress: %.1f%% (%.0f bytes)", percent, float64(info.UploadedSize))
@@ -26,10 +27,11 @@ func main() {
 			}
 		}, 200*time.Millisecond),
 	)
-	httpclient.Dump(res)
+	if err != nil {
+		log.Fatal(err)
+	}
+	httpclient.Dump(res["files"])
 	// #map[string]interface {} {
-	//   files => #map[string]interface {} {
-	//     file => "<file>" #string
-	//   }
+	//    file => "hello" #string
 	// }
 }

@@ -3,17 +3,12 @@
 
 package main
 
-import (
-	"context"
-	"github.com/goforj/httpclient"
-)
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Proxy sets a proxy URL for the client.
+	// Use a URL for a proxy you can reach.
 
-	// Example: set proxy URL
-	c := httpclient.New(httpclient.Proxy("http://localhost:8080"))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get")
-	httpclient.Dump(res)
-	// map[string]interface {}(nil)
+	// Example: configure a proxy
+	_ = httpclient.New(httpclient.Proxy("http://localhost:8080"))
 }

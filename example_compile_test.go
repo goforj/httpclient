@@ -12,6 +12,7 @@ import (
 	"testing"
 )
 
+// TestExamplesBuild compiles each runnable example, including those with build tags.
 func TestExamplesBuild(t *testing.T) {
 	t.Parallel()
 	examplesDir := "examples"
@@ -26,20 +27,11 @@ func TestExamplesBuild(t *testing.T) {
 			continue
 		}
 
-		// CAPTURE LOOP VARS
 		name := e.Name()
 		path := filepath.Join(examplesDir, name)
 
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-
-			src, err := os.ReadFile(filepath.Join(path, "main.go"))
-			if err != nil {
-				t.Fatalf("read example: %v", err)
-			}
-			if !strings.Contains(string(src), "httpclient.") {
-				t.Skipf("example %q does not use httpclient", name)
-			}
 
 			if err := buildExampleWithoutTags(path); err != nil {
 				t.Fatalf("example %q failed to build:\n%s", name, err)
@@ -48,17 +40,32 @@ func TestExamplesBuild(t *testing.T) {
 	}
 }
 
-// TestTestingExample verifies the test transport example's request count and headers.
-func TestTestingExample(t *testing.T) {
+// TestExamplesOutput checks the examples that use the recording transport.
+func TestExamplesOutput(t *testing.T) {
 	t.Parallel()
 
-	cmd := exec.CommandContext(t.Context(), "go", "run", "./examples/testing")
-	output, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("run testing example: %v\n%s", err, output)
-	}
-	if got, want := strings.TrimSpace(string(output)), "shipped after 2 requests (Bearer test-token)"; got != want {
-		t.Fatalf("testing example output = %q, want %q", got, want)
+	for _, example := range []struct {
+		name string
+		want string
+	}{
+		{"testing", "shipped after 2 requests (Bearer test-token)"},
+		{"retrycondition", "shipped after 2 attempts"},
+		{"errormapper", "orders API returned status 500"},
+		{"httperror_error", "404"},
+	} {
+		t.Run(example.name, func(t *testing.T) {
+			t.Parallel()
+
+			path := filepath.Join("examples", example.name, "main.go")
+			cmd := exec.CommandContext(t.Context(), "go", "run", path)
+			output, err := cmd.CombinedOutput()
+			if err != nil {
+				t.Fatalf("run example: %v\n%s", err, output)
+			}
+			if got := strings.TrimSpace(string(output)); got != example.want {
+				t.Fatalf("example output = %q, want %q", got, example.want)
+			}
+		})
 	}
 }
 

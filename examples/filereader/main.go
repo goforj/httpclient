@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"github.com/goforj/httpclient"
+	"log"
 	"strings"
 )
 
@@ -13,12 +14,15 @@ func main() {
 	// FileReader attaches a file from a reader as multipart form data.
 
 	// Example: upload from reader
-	c := httpclient.New()
-	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileReader("file", "report.txt", strings.NewReader("hello")))
-	httpclient.Dump(res)
+	client := httpclient.New()
+	res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+		httpclient.FileReader("file", "report.txt", strings.NewReader("hello")),
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	httpclient.Dump(res["files"])
 	// #map[string]interface {} {
-	//   files => #map[string]interface {} {
-	//     file => "hello" #string
-	//   }
+	//    file => "hello" #string
 	// }
 }

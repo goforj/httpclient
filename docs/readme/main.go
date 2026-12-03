@@ -166,6 +166,9 @@ func parseFuncs(root string) ([]*FuncDoc, error) {
 			}
 
 			receiver := extractReceiverName(fn)
+			if fn.Recv != nil && !ast.IsExported(receiver) {
+				continue
+			}
 			displayName := fn.Name.Name
 			anchor := strings.ToLower(fn.Name.Name)
 			key := fn.Name.Name
@@ -389,20 +392,17 @@ func renderAPI(funcs []*FuncDoc) string {
 		byGroup[fd.Group] = append(byGroup[fd.Group], fd)
 	}
 
-	groupNames := make([]string, 0, len(byGroup))
-	for g := range byGroup {
-		groupNames = append(groupNames, g)
-	}
-	sort.Slice(groupNames, func(i, j int) bool {
-		gi, gj := groupNames[i], groupNames[j]
-		if gi == "Advanced" && gj != "Advanced" {
-			return false
-		}
-		if gj == "Advanced" && gi != "Advanced" {
-			return true
-		}
-		return gi < gj
+	tlsFingerprints := byGroup["TLS Fingerprints"]
+	delete(byGroup, "TLS Fingerprints")
+	sort.Slice(tlsFingerprints, func(i, j int) bool {
+		return tlsFingerprints[i].Anchor < tlsFingerprints[j].Anchor
 	})
+
+	groupNames := make([]string, 0, len(byGroup))
+	for group := range byGroup {
+		groupNames = append(groupNames, group)
+	}
+	sort.Strings(groupNames)
 
 	var buf bytes.Buffer
 
@@ -433,6 +433,14 @@ func renderAPI(funcs []*FuncDoc) string {
 	for _, group := range groupNames {
 		buf.WriteString("## " + group + "\n\n")
 
+		if group == "Browser Profiles" && len(tlsFingerprints) != 0 {
+			buf.WriteString("<a id=\"advanced\"></a>\n")
+			for _, fingerprint := range tlsFingerprints {
+				fmt.Fprintf(&buf, "<a id=\"%s\"></a>\n", fingerprint.Anchor)
+			}
+			buf.WriteString("\nUse `TLSFingerprint` to select a browser, mobile, or randomized TLS preset. [Go reference](https://pkg.go.dev/github.com/goforj/httpclient#TLSFingerprint)\n\n")
+		}
+
 		for _, fn := range byGroup[group] {
 			anchor := fn.Anchor
 
@@ -444,6 +452,11 @@ func renderAPI(funcs []*FuncDoc) string {
 				header += " · fluent"
 			}
 
+			// Keep links to the former package-level examples working.
+			switch fn.Key {
+			case "Client.Delete", "Client.Get", "Client.Head", "Client.Options", "Client.Patch", "Client.Post", "Client.Put":
+				fmt.Fprintf(&buf, "<a id=\"%s\"></a>\n\n", strings.ToLower(fn.Name))
+			}
 			buf.WriteString(fmt.Sprintf("### <a id=\"%s\"></a>%s\n\n", anchor, header))
 
 			if fn.Description != "" {

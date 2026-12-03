@@ -7,14 +7,18 @@ import (
 	"context"
 	"fmt"
 	"github.com/goforj/httpclient"
+	"log"
 )
 
 func main() {
-	// Head issues a HEAD request and decodes its response using the established response contract.
+	// Head issues a HEAD request. A successful HEAD response has an empty body.
 
-	// Example: client HEAD request
+	// Example: HEAD request
 	c := httpclient.New()
-	_, err := c.Head[[]byte](context.Background(), "https://httpbin.org/get")
-	fmt.Println(err == nil)
-	// true
+	body, err := c.Head[string](context.Background(), "https://httpbin.org/get")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(len(body))
+	// 0
 }

@@ -20,7 +20,7 @@ func (roundTrip benchmarkRoundTripper) RoundTrip(request *http.Request) (*http.R
 	return roundTrip(request)
 }
 
-// BenchmarkGenericGet compares the compatibility function and client method without network noise.
+// BenchmarkGenericGet measures the client method without network noise.
 func BenchmarkGenericGet(b *testing.B) {
 	transport := benchmarkRoundTripper(func(request *http.Request) (*http.Response, error) {
 		return &http.Response{
@@ -32,14 +32,6 @@ func BenchmarkGenericGet(b *testing.B) {
 	})
 	c := New(Transport(transport))
 
-	b.Run("Function", func(b *testing.B) {
-		b.ReportAllocs()
-		for range b.N {
-			if _, err := Get[benchmarkHTTPResponse](b.Context(), c, "https://example.test"); err != nil {
-				b.Fatalf("Get: %v", err)
-			}
-		}
-	})
 	b.Run("Method", func(b *testing.B) {
 		b.ReportAllocs()
 		for range b.N {
