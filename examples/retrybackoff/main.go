@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"time"
 )
 
@@ -14,16 +14,16 @@ func main() {
 
 	// Example: retry backoff
 	// Apply to all requests
-	c := httpx.New(httpx.RetryBackoff(100*time.Millisecond, 2*time.Second))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New(httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }
 
 	// Apply to a single request
-	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryBackoff(100*time.Millisecond, 2*time.Second))
-	httpx.Dump(res) // dumps map[string]any
+	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }

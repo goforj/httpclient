@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"time"
 )
 
@@ -13,13 +13,13 @@ func main() {
 
 	// Example: timeout
 	// Apply to all requests
-	c := httpx.New(httpx.Timeout(2 * time.Second))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/delay/2")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New(httpclient.Timeout(2 * time.Second))
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/delay/2")
+	httpclient.Dump(res) // dumps map[string]any
 	// map[string]interface {}(nil)
 
 	// Apply to a single request
-	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/delay/2", httpx.Timeout(2*time.Second))
-	httpx.Dump(res) // dumps map[string]any
+	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/delay/2", httpclient.Timeout(2*time.Second))
+	httpclient.Dump(res) // dumps map[string]any
 	// map[string]interface {}(nil)
 }

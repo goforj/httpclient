@@ -3,11 +3,11 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// TLSFingerprintRandomized applies a randomized TLS fingerprint preset.
 
 	// Example: apply randomized TLS fingerprint
-	_ = httpx.New(httpx.TLSFingerprintRandomized())
+	_ = httpclient.New(httpclient.TLSFingerprintRandomized())
 }

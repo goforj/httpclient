@@ -5,7 +5,7 @@ package main
 
 import (
 	"bytes"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -13,9 +13,9 @@ func main() {
 
 	// Example: dump each request to a buffer
 	var buf bytes.Buffer
-	c := httpx.New(httpx.DumpEachRequestTo(&buf))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New(httpclient.DumpEachRequestTo(&buf))
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }

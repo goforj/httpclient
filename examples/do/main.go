@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 	"net/http"
 )
@@ -18,11 +18,11 @@ func main() {
 	r.SetURL("https://httpbin.org/headers")
 	r.Method = http.MethodGet
 
-	res, rawResp, err := httpx.Do[map[string]any](r)
+	res, rawResp, err := httpclient.Do[map[string]any](r)
 	if err != nil {
 		return
 	}
-	httpx.Dump(res) // dumps map[string]any
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
 	//     X-Trace => "1" #string

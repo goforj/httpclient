@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import "github.com/imroc/req/v3"
 
@@ -8,9 +8,9 @@ import "github.com/imroc/req/v3"
 // Applies to individual requests only.
 // Example: download to file
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/bytes/1024", httpx.OutputFile("/tmp/file.bin"))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/bytes/1024", httpclient.OutputFile("/tmp/file.bin"))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func OutputFile(path string) OptionBuilder {
 	return OptionBuilder{}.OutputFile(path)

@@ -5,7 +5,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -16,7 +16,7 @@ func main() {
 		URL string `json:"url"`
 	}
 
-	c := httpx.New()
+	c := httpclient.New()
 	res, err := c.Delete[DeleteResponse]("https://httpbin.org/delete")
 	if err != nil {
 		return

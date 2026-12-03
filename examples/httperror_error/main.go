@@ -5,7 +5,7 @@ package main
 
 import (
 	"errors"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -16,11 +16,11 @@ func main() {
 		Name string `json:"name"`
 	}
 
-	c := httpx.New()
-	res, err := httpx.Get[map[string]any](c, "https://httpbin.org/status/404")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New()
+	res, err := httpclient.Get[map[string]any](c, "https://httpbin.org/status/404")
+	httpclient.Dump(res) // dumps map[string]any
 	// map[string]interface {}(nil)
-	var httpErr *httpx.HTTPError
+	var httpErr *httpclient.HTTPError
 	if errors.As(err, &httpErr) {
 		_ = httpErr.StatusCode
 	}

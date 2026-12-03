@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"go/ast"
@@ -27,13 +27,13 @@ func TestOptionFunctionsMatchBuilderMethods(t *testing.T) {
 
 	var pkg *ast.Package
 	for _, p := range pkgs {
-		if p.Name == "httpx" {
+		if p.Name == "httpclient" {
 			pkg = p
 			break
 		}
 	}
 	if pkg == nil {
-		t.Fatal("package httpx not found")
+		t.Fatal("package httpclient not found")
 	}
 
 	methods := map[string]struct{}{}

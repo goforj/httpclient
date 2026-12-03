@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Body sets the request body and infers JSON for structs and maps.
@@ -13,9 +13,9 @@ func main() {
 		Name string `json:"name"`
 	}
 
-	c := httpx.New()
-	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.Body(Payload{Name: "Ana"}))
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New()
+	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Body(Payload{Name: "Ana"}))
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   json => #map[string]interface {} {
 	//     name => "Ana" #string

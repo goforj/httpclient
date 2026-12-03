@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"fmt"
@@ -23,16 +23,16 @@ type HTTPError struct {
 //		Name string `json:"name"`
 //	}
 //
-//	c := httpx.New()
-//	res, err := httpx.Get[map[string]any](c, "https://httpbin.org/status/404")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, err := httpclient.Get[map[string]any](c, "https://httpbin.org/status/404")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
-//	var httpErr *httpx.HTTPError
+//	var httpErr *httpclient.HTTPError
 //	if errors.As(err, &httpErr) {
 //		_ = httpErr.StatusCode
 //	}
 func (e *HTTPError) Error() string {
-	return fmt.Sprintf("httpx: http %d %s", e.StatusCode, e.Status)
+	return fmt.Sprintf("httpclient: http %d %s", e.StatusCode, e.Status)
 }
 
 func newHTTPError(resp *req.Response) *HTTPError {

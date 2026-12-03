@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"bytes"
@@ -59,11 +59,11 @@ func TestUserAgent(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, UserAgent("httpx-test/1.0"))
+	_, err := Get[string](c, srv.URL, UserAgent("httpclient-test/1.0"))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
-	if got := capture.headers.Get("User-Agent"); got != "httpx-test/1.0" {
+	if got := capture.headers.Get("User-Agent"); got != "httpclient-test/1.0" {
 		t.Fatalf("User-Agent header = %q", got)
 	}
 }
@@ -74,11 +74,11 @@ func TestUserAgentRequestOverride(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, UserAgent("httpx-client/1.0"), UserAgent("httpx-request/1.0"))
+	_, err := Get[string](c, srv.URL, UserAgent("httpclient-client/1.0"), UserAgent("httpclient-request/1.0"))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
-	if got := capture.headers.Get("User-Agent"); got != "httpx-request/1.0" {
+	if got := capture.headers.Get("User-Agent"); got != "httpclient-request/1.0" {
 		t.Fatalf("User-Agent header = %q", got)
 	}
 }

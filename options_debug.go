@@ -1,7 +1,10 @@
-package httpx
+package httpclient
 
 import (
+	"context"
+	"errors"
 	"io"
+	"os"
 
 	"github.com/imroc/req/v3"
 )
@@ -12,9 +15,9 @@ import (
 // Applies to individual requests only.
 // Example: dump a single request
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.EnableDump())
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.EnableDump())
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -35,9 +38,9 @@ func (b OptionBuilder) EnableDump() OptionBuilder {
 // Example: dump to a buffer
 //
 //	var buf bytes.Buffer
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.DumpTo(&buf))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.DumpTo(&buf))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -57,9 +60,9 @@ func (b OptionBuilder) DumpTo(output io.Writer) OptionBuilder {
 // Applies to individual requests only.
 // Example: dump to a file
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.DumpToFile("httpx.dump"))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.DumpToFile("httpclient.dump"))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -67,10 +70,34 @@ func DumpToFile(filename string) OptionBuilder {
 	return OptionBuilder{}.DumpToFile(filename)
 }
 
+// DumpToFile configures file output for one request and releases the file after each write.
 func (b OptionBuilder) DumpToFile(filename string) OptionBuilder {
 	return b.add(requestOnly(func(r *req.Request) {
-		r.EnableDumpToFile(filename)
+		file, err := os.Create(filename)
+		if file != nil {
+			err = file.Close()
+		}
+		if err != nil {
+			r.SetContext(context.WithValue(r.Context(), dumpFileErrorKey{}, err))
+			return
+		}
+		r.EnableDumpTo(dumpFileWriter(filename))
 	}))
+}
+
+type dumpFileErrorKey struct{}
+
+// dumpFileWriter appends dump chunks without holding a file open between writes.
+type dumpFileWriter string
+
+// Write closes the file after each chunk because a caller may read a streamed response later.
+func (path dumpFileWriter) Write(data []byte) (int, error) {
+	file, err := os.OpenFile(string(path), os.O_WRONLY|os.O_APPEND, 0)
+	if err != nil {
+		return 0, err
+	}
+	written, err := file.Write(data)
+	return written, errors.Join(err, file.Close())
 }
 
 // DumpAll enables req's client-level dump output for all requests.
@@ -79,9 +106,9 @@ func (b OptionBuilder) DumpToFile(filename string) OptionBuilder {
 // Applies to the client configuration only.
 // Example: dump every request and response
 //
-//	c := httpx.New(httpx.DumpAll())
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.DumpAll())
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -101,9 +128,9 @@ func (b OptionBuilder) DumpAll() OptionBuilder {
 // Applies to the client configuration only.
 // Example: dump each request as it is sent
 //
-//	c := httpx.New(httpx.DumpEachRequest())
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.DumpEachRequest())
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -124,9 +151,9 @@ func (b OptionBuilder) DumpEachRequest() OptionBuilder {
 // Example: dump each request to a buffer
 //
 //	var buf bytes.Buffer
-//	c := httpx.New(httpx.DumpEachRequestTo(&buf))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.DumpEachRequestTo(&buf))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -157,9 +184,9 @@ func (b OptionBuilder) DumpEachRequestTo(output io.Writer) OptionBuilder {
 // Applies to individual requests only.
 // Example: trace a single request
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.Trace())
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.Trace())
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -179,9 +206,9 @@ func (b OptionBuilder) Trace() OptionBuilder {
 // Applies to the client configuration only.
 // Example: trace all requests
 //
-//	c := httpx.New(httpx.TraceAll())
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.TraceAll())
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }

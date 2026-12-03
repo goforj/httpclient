@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 )
 
@@ -13,7 +13,7 @@ func main() {
 	// Defaults remain in effect unless the callback modifies them.
 
 	// Example: configure client retry
-	_ = httpx.New(httpx.Retry(func(rc *req.Client) {
+	_ = httpclient.New(httpclient.Retry(func(rc *req.Client) {
 		rc.SetCommonRetryCount(2)
 	}))
 }

@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"strings"
 )
 
@@ -12,9 +12,9 @@ func main() {
 	// FileReader attaches a file from a reader as multipart form data.
 
 	// Example: upload from reader
-	c := httpx.New()
-	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.FileReader("file", "report.txt", strings.NewReader("hello")))
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New()
+	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.FileReader("file", "report.txt", strings.NewReader("hello")))
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   files => #map[string]interface {} {
 	//     file => "hello" #string

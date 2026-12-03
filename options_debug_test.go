@@ -1,11 +1,14 @@
-package httpx
+package httpclient
 
 import (
 	"bytes"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"reflect"
+	"sync/atomic"
 	"testing"
 	"unsafe"
 
@@ -33,11 +36,12 @@ func TestDumpTo(t *testing.T) {
 	}
 }
 
+// TestDumpToFile checks that the response is dumped and the output can be removed.
 func TestDumpToFile(t *testing.T) {
 	srv := debugServer()
 	defer srv.Close()
 
-	path := t.TempDir() + "/dump.txt"
+	path := filepath.Join(t.TempDir(), "dump.txt")
 	c := New()
 	_, err := Get[string](c, srv.URL, DumpToFile(path))
 	if err != nil {
@@ -47,8 +51,39 @@ func TestDumpToFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read dump: %v", err)
 	}
-	if len(data) == 0 {
-		t.Fatalf("expected dump output")
+	if !bytes.Contains(data, []byte("GET /")) || !bytes.Contains(data, []byte("ok")) {
+		t.Fatalf("expected the request and response in the dump, got %q", data)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatalf("remove closed dump file: %v", err)
+	}
+}
+
+// TestDumpToFileInvalidPath verifies that setup failure stops the request.
+func TestDumpToFileInvalidPath(t *testing.T) {
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+
+	path := filepath.Join(t.TempDir(), "missing", "dump.txt")
+	_, err := Get[string](New(), server.URL, DumpToFile(path))
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected a missing directory error, got %v", err)
+	}
+	if count := requests.Load(); count != 0 {
+		t.Fatalf("sent %d requests after dump setup failed", count)
+	}
+}
+
+// TestDumpFileWriterMissingPath verifies that an unavailable destination reports the write failure.
+func TestDumpFileWriterMissingPath(t *testing.T) {
+	writer := dumpFileWriter(filepath.Join(t.TempDir(), "missing.txt"))
+	n, err := writer.Write([]byte("test"))
+	if n != 0 || !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("write to missing dump file = (%d, %v)", n, err)
 	}
 }
 

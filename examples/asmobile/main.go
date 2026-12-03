@@ -3,11 +3,11 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// AsMobile applies a mobile Chrome-like profile (headers including User-Agent, TLS, and HTTP/2 behavior).
 
 	// Example: use a mobile profile
-	_ = httpx.New(httpx.AsMobile())
+	_ = httpclient.New(httpclient.AsMobile())
 }

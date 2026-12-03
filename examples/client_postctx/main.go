@@ -6,7 +6,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -20,7 +20,7 @@ func main() {
 		JSON CreateUser `json:"json"`
 	}
 	ctx := context.Background()
-	c := httpx.New()
+	c := httpclient.New()
 	res, err := c.PostCtx[CreateUserResponse](ctx, "https://httpbin.org/post", CreateUser{Name: "Ana"})
 	if err != nil {
 		return

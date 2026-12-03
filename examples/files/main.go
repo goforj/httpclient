@@ -3,18 +3,18 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Files attaches multiple files from disk as multipart form data.
 
 	// Example: upload multiple files
-	c := httpx.New()
-	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.Files(map[string]string{
+	c := httpclient.New()
+	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Files(map[string]string{
 		"fileA": "/tmp/a.txt",
 		"fileB": "/tmp/b.txt",
 	}))
-	httpx.Dump(res) // dumps map[string]any
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   files => #map[string]interface {} {
 	//     fileA => "hello" #string

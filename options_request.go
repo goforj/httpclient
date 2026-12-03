@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"context"
@@ -16,9 +16,9 @@ import (
 // Example: apply a header
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.Header("X-Trace", "1"))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/headers")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.Header("X-Trace", "1"))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     X-Trace => "1" #string
@@ -26,8 +26,8 @@ import (
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/headers", httpx.Header("X-Trace", "1"))
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/headers", httpclient.Header("X-Trace", "1"))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     X-Trace => "1" #string
@@ -55,12 +55,12 @@ func (b OptionBuilder) Header(key, value string) OptionBuilder {
 // Example: apply headers
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.Headers(map[string]string{
+//	c := httpclient.New(httpclient.Headers(map[string]string{
 //		"X-Trace": "1",
 //		"Accept":  "application/json",
 //	}))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/headers")
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     Accept => "application/json" #string
@@ -69,11 +69,11 @@ func (b OptionBuilder) Header(key, value string) OptionBuilder {
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/headers", httpx.Headers(map[string]string{
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/headers", httpclient.Headers(map[string]string{
 //		"X-Trace": "1",
 //		"Accept":  "application/json",
 //	}))
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     Accept => "application/json" #string
@@ -106,9 +106,9 @@ func headers(values map[string]string) OptionBuilder {
 // Example: set a User-Agent
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.UserAgent("my-app/1.0"))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/headers")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.UserAgent("my-app/1.0"))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     User-Agent => "my-app/1.0" #string
@@ -116,8 +116,8 @@ func headers(values map[string]string) OptionBuilder {
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/headers", httpx.UserAgent("my-app/1.0"))
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/headers", httpclient.UserAgent("my-app/1.0"))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     User-Agent => "my-app/1.0" #string
@@ -144,9 +144,9 @@ func (b OptionBuilder) UserAgent(value string) OptionBuilder {
 // Applies to individual requests only.
 // Example: add query params
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/get", httpx.Query("q", "search"))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/get", httpclient.Query("q", "search"))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   args => #map[string]interface {} {
 //	//     q => "search" #string
@@ -159,7 +159,7 @@ func Query(kv ...string) OptionBuilder {
 func (b OptionBuilder) Query(kv ...string) OptionBuilder {
 	return b.add(requestOnly(func(r *req.Request) {
 		if len(kv)%2 != 0 {
-			panic("httpx: Query expects even number of key/value arguments")
+			panic("httpclient: Query expects even number of key/value arguments")
 		}
 		for i := 0; i < len(kv); i += 2 {
 			r.AddQueryParam(kv[i], kv[i+1])
@@ -173,12 +173,12 @@ func (b OptionBuilder) Query(kv ...string) OptionBuilder {
 // Applies to individual requests only.
 // Example: add query params
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/get", httpx.Queries(map[string]string{
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/get", httpclient.Queries(map[string]string{
 //		"q":  "search",
 //		"ok": "1",
 //	}))
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   args => #map[string]interface {} {
 //	//     ok => "1" #string
@@ -205,9 +205,9 @@ func (b OptionBuilder) Queries(values map[string]string) OptionBuilder {
 //		Name string `json:"name"`
 //	}
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/anything/{id}", httpx.Path("id", 42))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/anything/{id}", httpclient.Path("id", 42))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   url => "https://httpbin.org/anything/42" #string
 //	// }
@@ -227,12 +227,12 @@ func (b OptionBuilder) Path(key string, value any) OptionBuilder {
 // Applies to individual requests only.
 // Example: path parameters
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/anything/{org}/users/{id}", httpx.Paths(map[string]any{
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/anything/{org}/users/{id}", httpclient.Paths(map[string]any{
 //		"org": "goforj",
 //		"id":  7,
 //	}))
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   url => "https://httpbin.org/anything/goforj/users/7" #string
 //	// }
@@ -260,9 +260,9 @@ func (b OptionBuilder) Paths(values map[string]any) OptionBuilder {
 //		Name string `json:"name"`
 //	}
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.Body(Payload{Name: "Ana"}))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Body(Payload{Name: "Ana"}))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   json => #map[string]interface {} {
 //	//     name => "Ana" #string
@@ -288,9 +288,9 @@ func (b OptionBuilder) Body(value any) OptionBuilder {
 //		Name string `json:"name"`
 //	}
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.JSON(Payload{Name: "Ana"}))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.JSON(Payload{Name: "Ana"}))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   json => #map[string]interface {} {
 //	//     name => "Ana" #string
@@ -312,11 +312,11 @@ func (b OptionBuilder) JSON(value any) OptionBuilder {
 // Applies to individual requests only.
 // Example: submit a form
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.Form(map[string]string{
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Form(map[string]string{
 //		"name": "alice",
 //	}))
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   form => #map[string]interface {} {
 //	//     name => "alice" #string
@@ -339,14 +339,14 @@ func (b OptionBuilder) Form(values map[string]string) OptionBuilder {
 // Example: timeout
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.Timeout(2 * time.Second))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/delay/2")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.Timeout(2 * time.Second))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/delay/2")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/delay/2", httpx.Timeout(2*time.Second))
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/delay/2", httpclient.Timeout(2*time.Second))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func Timeout(d time.Duration) OptionBuilder {
 	return OptionBuilder{}.Timeout(d)
@@ -375,11 +375,11 @@ func (b OptionBuilder) Timeout(d time.Duration) OptionBuilder {
 // Applies to individual requests only.
 // Example: mutate req.Request
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/get", httpx.Before(func(r *req.Request) {
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/get", httpclient.Before(func(r *req.Request) {
 //		r.EnableDump()
 //	}))
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   url => "https://httpbin.org/get" #string
 //	// }

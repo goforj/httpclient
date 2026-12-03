@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"encoding/base64"

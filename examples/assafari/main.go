@@ -3,11 +3,11 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// AsSafari applies the Safari browser profile (headers including User-Agent, TLS, and HTTP/2 behavior).
 
 	// Example: use a Safari profile
-	_ = httpx.New(httpx.AsSafari())
+	_ = httpclient.New(httpclient.AsSafari())
 }

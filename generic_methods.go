@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import "context"
 
@@ -11,7 +11,7 @@ import "context"
 //		URL string `json:"url"`
 //	}
 //
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.Get[GetResponse]("https://httpbin.org/get")
 //	fmt.Println(err == nil, res.URL)
 //	// true https://httpbin.org/get
@@ -28,7 +28,7 @@ func (c *Client) Get[Out any](url string, opts ...Option) (Out, error) {
 //	type CreateUser struct { Name string `json:"name"` }
 //	type CreateUserResponse struct { JSON CreateUser `json:"json"` }
 //
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.Post[CreateUserResponse]("https://httpbin.org/post", CreateUser{Name: "Ana"})
 //	if err != nil {
 //		return
@@ -48,7 +48,7 @@ func (c *Client) Post[Out any](url string, body any, opts ...Option) (Out, error
 //	type UpdateUser struct { Name string `json:"name"` }
 //	type UpdateUserResponse struct { JSON UpdateUser `json:"json"` }
 //
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.Put[UpdateUserResponse]("https://httpbin.org/put", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
@@ -68,7 +68,7 @@ func (c *Client) Put[Out any](url string, body any, opts ...Option) (Out, error)
 //	type UpdateUser struct { Name string `json:"name"` }
 //	type UpdateUserResponse struct { JSON UpdateUser `json:"json"` }
 //
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.Patch[UpdateUserResponse]("https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
@@ -87,7 +87,7 @@ func (c *Client) Patch[Out any](url string, body any, opts ...Option) (Out, erro
 //
 //	type DeleteResponse struct { URL string `json:"url"` }
 //
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.Delete[DeleteResponse]("https://httpbin.org/delete")
 //	if err != nil {
 //		return
@@ -104,7 +104,7 @@ func (c *Client) Delete[Out any](url string, opts ...Option) (Out, error) {
 //
 // Example: client HEAD request
 //
-//	c := httpx.New()
+//	c := httpclient.New()
 //	_, err := c.Head[[]byte]("https://httpbin.org/get")
 //	fmt.Println(err == nil)
 //	// true
@@ -118,7 +118,7 @@ func (c *Client) Head[Out any](url string, opts ...Option) (Out, error) {
 //
 // Example: client OPTIONS request
 //
-//	c := httpx.New()
+//	c := httpclient.New()
 //	_, err := c.Options[[]byte]("https://httpbin.org/get")
 //	fmt.Println(err == nil)
 //	// true
@@ -136,7 +136,7 @@ func (c *Client) Options[Out any](url string, opts ...Option) (Out, error) {
 //		URL string `json:"url"`
 //	}
 //	ctx := context.Background()
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.GetCtx[GetResponse](ctx, "https://httpbin.org/get")
 //	fmt.Println(err == nil, res.URL)
 //	// true https://httpbin.org/get
@@ -153,7 +153,7 @@ func (c *Client) GetCtx[Out any](ctx context.Context, url string, opts ...Option
 //	type CreateUser struct { Name string `json:"name"` }
 //	type CreateUserResponse struct { JSON CreateUser `json:"json"` }
 //	ctx := context.Background()
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.PostCtx[CreateUserResponse](ctx, "https://httpbin.org/post", CreateUser{Name: "Ana"})
 //	if err != nil {
 //		return
@@ -173,7 +173,7 @@ func (c *Client) PostCtx[Out any](ctx context.Context, url string, body any, opt
 //	type UpdateUser struct { Name string `json:"name"` }
 //	type UpdateUserResponse struct { JSON UpdateUser `json:"json"` }
 //	ctx := context.Background()
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.PutCtx[UpdateUserResponse](ctx, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
@@ -193,7 +193,7 @@ func (c *Client) PutCtx[Out any](ctx context.Context, url string, body any, opts
 //	type UpdateUser struct { Name string `json:"name"` }
 //	type UpdateUserResponse struct { JSON UpdateUser `json:"json"` }
 //	ctx := context.Background()
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.PatchCtx[UpdateUserResponse](ctx, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
@@ -214,7 +214,7 @@ func (c *Client) PatchCtx[Out any](ctx context.Context, url string, body any, op
 //		URL string `json:"url"`
 //	}
 //	ctx := context.Background()
-//	c := httpx.New()
+//	c := httpclient.New()
 //	res, err := c.DeleteCtx[DeleteResponse](ctx, "https://httpbin.org/delete")
 //	if err != nil {
 //		return
@@ -232,7 +232,7 @@ func (c *Client) DeleteCtx[Out any](ctx context.Context, url string, opts ...Opt
 // Example: client context-aware HEAD
 //
 //	ctx := context.Background()
-//	c := httpx.New()
+//	c := httpclient.New()
 //	_, err := c.HeadCtx[[]byte](ctx, "https://httpbin.org/get")
 //	fmt.Println(err == nil)
 //	// true
@@ -247,7 +247,7 @@ func (c *Client) HeadCtx[Out any](ctx context.Context, url string, opts ...Optio
 // Example: client context-aware OPTIONS
 //
 //	ctx := context.Background()
-//	c := httpx.New()
+//	c := httpclient.New()
 //	_, err := c.OptionsCtx[[]byte](ctx, "https://httpbin.org/get")
 //	fmt.Println(err == nil)
 //	// true

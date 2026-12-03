@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 )
 
@@ -14,16 +14,16 @@ func main() {
 
 	// Example: hook on retry
 	// Apply to all requests
-	c := httpx.New(httpx.RetryHook(func(_ *req.Response, _ error) {}))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New(httpclient.RetryHook(func(_ *req.Response, _ error) {}))
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }
 
 	// Apply to a single request
-	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryHook(func(_ *req.Response, _ error) {}))
-	httpx.Dump(res) // dumps map[string]any
+	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryHook(func(_ *req.Response, _ error) {}))
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }

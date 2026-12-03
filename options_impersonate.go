@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import "github.com/imroc/req/v3"
 
@@ -21,7 +21,7 @@ const (
 // Applies to client configuration only.
 // Example: apply a TLS fingerprint preset
 //
-//	_ = httpx.New(httpx.TLSFingerprint(httpx.TLSFingerprintChromeKind))
+//	_ = httpclient.New(httpclient.TLSFingerprint(httpclient.TLSFingerprintChromeKind))
 func TLSFingerprint(kind TLSFingerprintKind) OptionBuilder {
 	return OptionBuilder{}.TLSFingerprint(kind)
 }
@@ -53,7 +53,7 @@ func (b OptionBuilder) TLSFingerprint(kind TLSFingerprintKind) OptionBuilder {
 // Applies to client configuration only.
 // Example: apply Chrome TLS fingerprint
 //
-//	_ = httpx.New(httpx.TLSFingerprintChrome())
+//	_ = httpclient.New(httpclient.TLSFingerprintChrome())
 func TLSFingerprintChrome() OptionBuilder {
 	return OptionBuilder{}.TLSFingerprintChrome()
 }
@@ -70,7 +70,7 @@ func (b OptionBuilder) TLSFingerprintChrome() OptionBuilder {
 // Applies to client configuration only.
 // Example: apply Firefox TLS fingerprint
 //
-//	_ = httpx.New(httpx.TLSFingerprintFirefox())
+//	_ = httpclient.New(httpclient.TLSFingerprintFirefox())
 func TLSFingerprintFirefox() OptionBuilder {
 	return OptionBuilder{}.TLSFingerprintFirefox()
 }
@@ -87,7 +87,7 @@ func (b OptionBuilder) TLSFingerprintFirefox() OptionBuilder {
 // Applies to client configuration only.
 // Example: apply Safari TLS fingerprint
 //
-//	_ = httpx.New(httpx.TLSFingerprintSafari())
+//	_ = httpclient.New(httpclient.TLSFingerprintSafari())
 func TLSFingerprintSafari() OptionBuilder {
 	return OptionBuilder{}.TLSFingerprintSafari()
 }
@@ -104,7 +104,7 @@ func (b OptionBuilder) TLSFingerprintSafari() OptionBuilder {
 // Applies to client configuration only.
 // Example: apply Edge TLS fingerprint
 //
-//	_ = httpx.New(httpx.TLSFingerprintEdge())
+//	_ = httpclient.New(httpclient.TLSFingerprintEdge())
 func TLSFingerprintEdge() OptionBuilder {
 	return OptionBuilder{}.TLSFingerprintEdge()
 }
@@ -121,7 +121,7 @@ func (b OptionBuilder) TLSFingerprintEdge() OptionBuilder {
 // Applies to client configuration only.
 // Example: apply Android TLS fingerprint
 //
-//	_ = httpx.New(httpx.TLSFingerprintAndroid())
+//	_ = httpclient.New(httpclient.TLSFingerprintAndroid())
 func TLSFingerprintAndroid() OptionBuilder {
 	return OptionBuilder{}.TLSFingerprintAndroid()
 }
@@ -138,7 +138,7 @@ func (b OptionBuilder) TLSFingerprintAndroid() OptionBuilder {
 // Applies to client configuration only.
 // Example: apply iOS TLS fingerprint
 //
-//	_ = httpx.New(httpx.TLSFingerprintIOS())
+//	_ = httpclient.New(httpclient.TLSFingerprintIOS())
 func TLSFingerprintIOS() OptionBuilder {
 	return OptionBuilder{}.TLSFingerprintIOS()
 }
@@ -155,7 +155,7 @@ func (b OptionBuilder) TLSFingerprintIOS() OptionBuilder {
 // Applies to client configuration only.
 // Example: apply randomized TLS fingerprint
 //
-//	_ = httpx.New(httpx.TLSFingerprintRandomized())
+//	_ = httpclient.New(httpclient.TLSFingerprintRandomized())
 func TLSFingerprintRandomized() OptionBuilder {
 	return OptionBuilder{}.TLSFingerprintRandomized()
 }

@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"time"
@@ -16,16 +16,16 @@ import (
 // Example: retry count
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.RetryCount(2))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.RetryCount(2))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryCount(2))
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryCount(2))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -52,16 +52,16 @@ func (b OptionBuilder) RetryCount(count int) OptionBuilder {
 // Example: retry interval
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.RetryFixedInterval(200 * time.Millisecond))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.RetryFixedInterval(200 * time.Millisecond))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryFixedInterval(200*time.Millisecond))
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryFixedInterval(200*time.Millisecond))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -88,16 +88,16 @@ func (b OptionBuilder) RetryFixedInterval(interval time.Duration) OptionBuilder 
 // Example: retry backoff
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.RetryBackoff(100*time.Millisecond, 2*time.Second))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryBackoff(100*time.Millisecond, 2*time.Second))
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -124,20 +124,20 @@ func (b OptionBuilder) RetryBackoff(min, max time.Duration) OptionBuilder {
 // Example: custom retry interval
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
+//	c := httpclient.New(httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 //		return time.Duration(attempt) * 100 * time.Millisecond
 //	}))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 //		return time.Duration(attempt) * 100 * time.Millisecond
 //	}))
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -164,18 +164,18 @@ func (b OptionBuilder) RetryInterval(fn req.GetRetryIntervalFunc) OptionBuilder 
 // Example: retry on 503
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.RetryCondition(func(resp *req.Response, _ error) bool {
+//	c := httpclient.New(httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
 //		return resp != nil && resp.StatusCode == 503
 //	}))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/status/503")
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/status/503")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/status/503", httpx.RetryCondition(func(resp *req.Response, _ error) bool {
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/status/503", httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
 //		return resp != nil && resp.StatusCode == 503
 //	}))
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func RetryCondition(condition req.RetryConditionFunc) OptionBuilder {
 	return OptionBuilder{}.RetryCondition(condition)
@@ -200,16 +200,16 @@ func (b OptionBuilder) RetryCondition(condition req.RetryConditionFunc) OptionBu
 // Example: hook on retry
 //
 //	// Apply to all requests
-//	c := httpx.New(httpx.RetryHook(func(_ *req.Response, _ error) {}))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.RetryHook(func(_ *req.Response, _ error) {}))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryHook(func(_ *req.Response, _ error) {}))
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryHook(func(_ *req.Response, _ error) {}))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -235,7 +235,7 @@ func (b OptionBuilder) RetryHook(hook req.RetryHookFunc) OptionBuilder {
 // Applies only to client configuration.
 // Example: configure client retry
 //
-//	_ = httpx.New(httpx.Retry(func(rc *req.Client) {
+//	_ = httpclient.New(httpclient.Retry(func(rc *req.Client) {
 //		rc.SetCommonRetryCount(2)
 //	}))
 func Retry(fn func(*req.Client)) OptionBuilder {

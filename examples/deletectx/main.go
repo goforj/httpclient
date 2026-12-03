@@ -5,7 +5,7 @@ package main
 
 import (
 	"context"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -18,12 +18,12 @@ func main() {
 	}
 
 	ctx := context.Background()
-	c := httpx.New()
-	res, err := httpx.DeleteCtx[DeleteResponse](c, ctx, "https://httpbin.org/delete")
+	c := httpclient.New()
+	res, err := httpclient.DeleteCtx[DeleteResponse](c, ctx, "https://httpbin.org/delete")
 	if err != nil {
 		return
 	}
-	httpx.Dump(res) // dumps DeleteResponse
+	httpclient.Dump(res) // dumps DeleteResponse
 	// #DeleteResponse {
 	//   URL => "https://httpbin.org/delete" #string
 	// }

@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"bytes"
@@ -37,14 +37,28 @@ func TestExamplesBuild(t *testing.T) {
 			if err != nil {
 				t.Fatalf("read example: %v", err)
 			}
-			if !strings.Contains(string(src), "httpx.") {
-				t.Skipf("example %q does not use httpx", name)
+			if !strings.Contains(string(src), "httpclient.") {
+				t.Skipf("example %q does not use httpclient", name)
 			}
 
 			if err := buildExampleWithoutTags(path); err != nil {
 				t.Fatalf("example %q failed to build:\n%s", name, err)
 			}
 		})
+	}
+}
+
+// TestQuickStart verifies the canonical example's local request and displayed result.
+func TestQuickStart(t *testing.T) {
+	t.Parallel()
+
+	cmd := exec.CommandContext(t.Context(), "go", "run", "./examples/quick-start")
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("run quick start: %v\n%s", err, output)
+	}
+	if got, want := strings.TrimSpace(string(output)), "Travel mug ($18.50)"; got != want {
+		t.Fatalf("quick start output = %q, want %q", got, want)
 	}
 }
 
@@ -96,7 +110,7 @@ func buildExampleWithoutTags(exampleDir string) error {
 	cmd := exec.Command(
 		"go", "build",
 		"-overlay", overlayPath,
-		"-o", os.DevNull,
+		"-o", filepath.Join(tmpDir, "example"),
 		"./"+exampleDir,
 	)
 

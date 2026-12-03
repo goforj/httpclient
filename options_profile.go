@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"crypto/rand"
@@ -17,7 +17,7 @@ import (
 // Applies to client configuration only.
 // Example: use a Chrome profile
 //
-//	_ = httpx.New(httpx.AsChrome())
+//	_ = httpclient.New(httpclient.AsChrome())
 func AsChrome() OptionBuilder {
 	return mergeOptionBuilders(
 		TLSFingerprint(TLSFingerprintChromeKind),
@@ -41,9 +41,9 @@ func (b OptionBuilder) AsChrome() OptionBuilder {
 // Applies to client configuration only.
 // Example: use a Firefox profile
 //
-//	c := httpx.New(httpx.AsFirefox())
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/headers")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.AsFirefox())
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     User-Agent => "<user-agent>" #string
@@ -73,7 +73,7 @@ func (b OptionBuilder) AsFirefox() OptionBuilder {
 // Applies to client configuration only.
 // Example: use a Safari profile
 //
-//	_ = httpx.New(httpx.AsSafari())
+//	_ = httpclient.New(httpclient.AsSafari())
 func AsSafari() OptionBuilder {
 	return mergeOptionBuilders(
 		TLSFingerprint(TLSFingerprintSafariKind),
@@ -97,7 +97,7 @@ func (b OptionBuilder) AsSafari() OptionBuilder {
 // Applies to client configuration only.
 // Example: use a mobile profile
 //
-//	_ = httpx.New(httpx.AsMobile())
+//	_ = httpclient.New(httpclient.AsMobile())
 func AsMobile() OptionBuilder {
 	return mergeOptionBuilders(
 		TLSFingerprint(TLSFingerprintAndroidKind),

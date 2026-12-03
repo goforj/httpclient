@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// RetryCount enables retry for a request and sets the maximum retry count.
@@ -13,16 +13,16 @@ func main() {
 
 	// Example: retry count
 	// Apply to all requests
-	c := httpx.New(httpx.RetryCount(2))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New(httpclient.RetryCount(2))
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }
 
 	// Apply to a single request
-	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryCount(2))
-	httpx.Dump(res) // dumps map[string]any
+	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryCount(2))
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }
