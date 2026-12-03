@@ -13,7 +13,7 @@ func main() {
 
 	// Example: use a Firefox profile
 	c := httpclient.New(httpclient.AsFirefox())
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/headers")
 	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {

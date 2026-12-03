@@ -452,6 +452,11 @@ func renderAPI(funcs []*FuncDoc) string {
 				header += " · fluent"
 			}
 
+			// Keep links to the former package-level examples working.
+			switch fn.Key {
+			case "Client.Delete", "Client.Get", "Client.Head", "Client.Options", "Client.Patch", "Client.Post", "Client.Put":
+				fmt.Fprintf(&buf, "<a id=\"%s\"></a>\n\n", strings.ToLower(fn.Name))
+			}
 			buf.WriteString(fmt.Sprintf("### <a id=\"%s\"></a>%s\n\n", anchor, header))
 
 			if fn.Description != "" {

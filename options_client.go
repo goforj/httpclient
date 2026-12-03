@@ -14,7 +14,7 @@ import (
 // Example: client base URL
 //
 //	c := httpclient.New(httpclient.BaseURL("https://httpbin.org"))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "/uuid")
+//	res, _ := c.Get[map[string]any](context.Background(), "/uuid")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -36,7 +36,7 @@ func (b OptionBuilder) BaseURL(url string) OptionBuilder {
 // Example: wrap transport
 //
 //	c := httpclient.New(httpclient.Transport(http.RoundTripper(http.DefaultTransport)))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -66,7 +66,7 @@ func (b OptionBuilder) Transport(rt http.RoundTripper) OptionBuilder {
 //		r.SetHeader("X-Trace", "1")
 //		return nil
 //	}))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/headers")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
@@ -166,7 +166,7 @@ func (b OptionBuilder) ProxyFunc(fn func(*http.Request) (*url.URL, error)) Optio
 //		{Name: "session", Value: "abc123"},
 //	})
 //	c := httpclient.New(httpclient.CookieJar(jar))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/cookies")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/cookies")
 //	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   cookies => #map[string]interface {} {
@@ -190,7 +190,7 @@ func (b OptionBuilder) CookieJar(jar http.CookieJar) OptionBuilder {
 // Example: disable redirects
 //
 //	c := httpclient.New(httpclient.Redirect(req.NoRedirectPolicy()))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/redirect/1")
+//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/redirect/1")
 //	httpclient.Dump(res)
 //	// map[string]interface {}(nil)
 func Redirect(policies ...req.RedirectPolicy) OptionBuilder {

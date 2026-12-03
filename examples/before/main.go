@@ -14,7 +14,7 @@ func main() {
 
 	// Example: mutate req.Request
 	c := httpclient.New()
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get", httpclient.Before(func(r *req.Request) {
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/get", httpclient.Before(func(r *req.Request) {
 		r.EnableDump()
 	}))
 	httpclient.Dump(res)

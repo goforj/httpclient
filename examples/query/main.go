@@ -13,7 +13,7 @@ func main() {
 
 	// Example: add query params
 	c := httpclient.New()
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get", httpclient.Query("q", "search"))
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/get", httpclient.Query("q", "search"))
 	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   args => #map[string]interface {} {

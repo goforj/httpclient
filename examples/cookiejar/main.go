@@ -21,7 +21,7 @@ func main() {
 		{Name: "session", Value: "abc123"},
 	})
 	c := httpclient.New(httpclient.CookieJar(jar))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/cookies")
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/cookies")
 	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   cookies => #map[string]interface {} {

@@ -17,7 +17,7 @@ func main() {
 		r.SetHeader("X-Trace", "1")
 		return nil
 	}))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/headers")
 	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {

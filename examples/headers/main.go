@@ -17,7 +17,7 @@ func main() {
 		"X-Trace": "1",
 		"Accept":  "application/json",
 	}))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
+	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/headers")
 	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
@@ -27,7 +27,7 @@ func main() {
 	// }
 
 	// Apply to a single request
-	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Headers(map[string]string{
+	res, _ = c.Get[map[string]any](context.Background(), "https://httpbin.org/headers", httpclient.Headers(map[string]string{
 		"X-Trace": "1",
 		"Accept":  "application/json",
 	}))

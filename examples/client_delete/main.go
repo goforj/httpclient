@@ -5,7 +5,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"github.com/goforj/httpclient"
 )
 
@@ -20,8 +19,10 @@ func main() {
 	c := httpclient.New()
 	res, err := c.Delete[DeleteResponse](context.Background(), "https://httpbin.org/delete")
 	if err != nil {
-		return
+		panic(err)
 	}
-	fmt.Println(res.URL)
-	// https://httpbin.org/delete
+	httpclient.Dump(res)
+	// #main.DeleteResponse {
+	//   +URL => "https://httpbin.org/delete" #string
+	// }
 }
