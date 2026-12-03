@@ -51,13 +51,22 @@ func (b OptionBuilder) EnableDump() OptionBuilder {
 //	if err != nil {
 //		log.Fatal(err)
 //	}
+//	// :authority: httpbin.org
 //	// :method: GET
 //	// :path: /base64/aGVsbG8=
-//	// ...
+//	// :scheme: https
+//	// user-agent: httpclient (https://github.com/goforj/httpclient)
+//	// accept-encoding: gzip
+//	//
 //	// :status: 200
-//	// ...
+//	// access-control-allow-credentials: true
+//	// access-control-allow-origin: *
+//	// access-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate
+//	// content-length: 5
 //	// content-type: text/plain; charset=utf-8
-//	// ...
+//	// x-content-type-options: nosniff
+//	// date: Thu, 03 Dec 2026 09:18:35 GMT
+//	//
 //	// hello
 func DumpTo(output io.Writer) OptionBuilder {
 	return OptionBuilder{}.DumpTo(output)

@@ -155,7 +155,7 @@ go run ./examples/traceall/main.go
 
 ### Request and Response Dumps
 
-For an unexpected status or body, use `DumpTo(os.Stdout)` on the request to see what went over HTTP. The HTTP/2 excerpt below shows the request path, response status, content type, and body.
+For an unexpected status or body, use `DumpTo(os.Stdout)` on the request to see what went over HTTP. This example shows one run over HTTP/2.
 
 ```go
 client := httpclient.New()
@@ -166,13 +166,22 @@ _, err := client.Get[string](context.Background(),
 if err != nil {
 	log.Fatal(err)
 }
+// :authority: httpbin.org
 // :method: GET
 // :path: /base64/aGVsbG8=
-// ...
+// :scheme: https
+// user-agent: httpclient (https://github.com/goforj/httpclient)
+// accept-encoding: gzip
+//
 // :status: 200
-// ...
+// access-control-allow-credentials: true
+// access-control-allow-origin: *
+// access-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate
+// content-length: 5
 // content-type: text/plain; charset=utf-8
-// ...
+// x-content-type-options: nosniff
+// date: Thu, 03 Dec 2026 09:18:35 GMT
+//
 // hello
 ```
 
@@ -545,13 +554,22 @@ _, err := client.Get[string](context.Background(),
 if err != nil {
 	log.Fatal(err)
 }
+// :authority: httpbin.org
 // :method: GET
 // :path: /base64/aGVsbG8=
-// ...
+// :scheme: https
+// user-agent: httpclient (https://github.com/goforj/httpclient)
+// accept-encoding: gzip
+//
 // :status: 200
-// ...
+// access-control-allow-credentials: true
+// access-control-allow-origin: *
+// access-control-expose-headers: Retry-After, RateLimit, RateLimit-Policy, WWW-Authenticate
+// content-length: 5
 // content-type: text/plain; charset=utf-8
-// ...
+// x-content-type-options: nosniff
+// date: Thu, 03 Dec 2026 09:18:35 GMT
+//
 // hello
 ```
 
