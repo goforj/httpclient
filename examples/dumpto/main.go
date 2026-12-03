@@ -4,20 +4,30 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"github.com/goforj/httpclient"
+	"log"
+	"os"
 )
 
 func main() {
-	// DumpTo enables req's request-level dump output to a writer.
+	// DumpTo writes a single request and response to the given writer.
 
-	// Example: dump to a buffer
-	var buf bytes.Buffer
-	c := httpclient.New()
-	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.DumpTo(&buf))
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
+	// Example: print one request and response
+	client := httpclient.New()
+	_, err := client.Get[string](context.Background(),
+		"https://httpbin.org/base64/aGVsbG8=",
+		httpclient.DumpTo(os.Stdout),
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	// :method: GET
+	// :path: /base64/aGVsbG8=
+	// ...
+	// :status: 200
+	// ...
+	// content-type: text/plain; charset=utf-8
+	// ...
+	// hello
 }

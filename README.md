@@ -144,9 +144,46 @@ From the repository root, run `go run ./examples/testing`.
 
 ## Debugging and Tracing
 
-Pass `httpclient.EnableDump()` to dump a single request and its response. Use `httpclient.DumpEachRequest()` to dump every request and response on a client.
+### Timings
 
-Setting `HTTP_TRACE` to any value enables request and response dumps for newly created clients. Unset it before creating a client to disable environment-controlled dumps. Dumps include headers and bodies, which can contain credentials and other private data.
+Use `Trace()` for one request or `TraceAll()` for a client. When a call is slow, compare DNS and TLS timings with the wait for the first response byte after the connection is ready. This example reads `TraceInfo()` from the underlying req response. [Go example](#traceall)
+
+```sh
+go run ./examples/traceall/main.go
+# DNS 67ms, TLS 49ms, first byte 34ms, total 186ms
+```
+
+### Request and Response Dumps
+
+For an unexpected status or body, use `DumpTo(os.Stdout)` on the request to see what went over HTTP. The HTTP/2 excerpt below shows the request path, response status, content type, and body.
+
+```go
+client := httpclient.New()
+_, err := client.Get[string](context.Background(),
+	"https://httpbin.org/base64/aGVsbG8=",
+	httpclient.DumpTo(os.Stdout),
+)
+if err != nil {
+	log.Fatal(err)
+}
+// :method: GET
+// :path: /base64/aGVsbG8=
+// ...
+// :status: 200
+// ...
+// content-type: text/plain; charset=utf-8
+// ...
+// hello
+```
+
+Use `httpclient.New(httpclient.DumpAll())` to print every exchange on one client. Set `HTTP_TRACE` to dump exchanges from all newly created clients in a run. Compare the response with `curl` to see what the endpoint returns outside your app.
+
+```sh
+HTTP_TRACE=1 go run ./examples/traceall/main.go
+curl -siS 'https://httpbin.org/base64/aGVsbG8='
+```
+
+Unset `HTTP_TRACE` to disable those dumps. Any set value enables them, and the headers and bodies may contain credentials.
 
 ## Development
 
@@ -464,28 +501,28 @@ httpclient.Dump(res)
 
 ### <a id="dumpall"></a>DumpAll
 
-DumpAll enables req's client-level dump output for all requests.
+DumpAll prints the request and response for every call made by a client.
 
 ```go
-c := httpclient.New(httpclient.DumpAll())
-res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+client := httpclient.New(httpclient.DumpAll())
+_, err := client.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=")
+if err != nil {
+	log.Fatal(err)
+}
 ```
 
 ### <a id="dumpeachrequest"></a>DumpEachRequest
 
-DumpEachRequest enables request-level dumps for each request on the client.
+DumpEachRequest buffers a dump for each request on the client.
+Read each buffered dump with the underlying req response's Dump method.
 
 ```go
-c := httpclient.New(httpclient.DumpEachRequest())
-res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+client := httpclient.New(httpclient.DumpEachRequest())
+resp, err := client.Req().R().Get("https://httpbin.org/base64/aGVsbG8=")
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Print(resp.Dump())
 ```
 
 ### <a id="dumpeachrequestto"></a>DumpEachRequestTo
@@ -505,16 +542,25 @@ _ = buf.String()
 
 ### <a id="dumpto"></a>DumpTo
 
-DumpTo enables req's request-level dump output to a writer.
+DumpTo writes a single request and response to the given writer.
 
 ```go
-var buf bytes.Buffer
-c := httpclient.New()
-res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.DumpTo(&buf))
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+client := httpclient.New()
+_, err := client.Get[string](context.Background(),
+	"https://httpbin.org/base64/aGVsbG8=",
+	httpclient.DumpTo(os.Stdout),
+)
+if err != nil {
+	log.Fatal(err)
+}
+// :method: GET
+// :path: /base64/aGVsbG8=
+// ...
+// :status: 200
+// ...
+// content-type: text/plain; charset=utf-8
+// ...
+// hello
 ```
 
 ### <a id="dumptofile"></a>DumpToFile
@@ -532,15 +578,23 @@ httpclient.Dump(res)
 
 ### <a id="enabledump"></a>EnableDump
 
-EnableDump enables req's request-level dump output.
+EnableDump buffers a single request and response in memory.
+Read the buffered output with the underlying req response's Dump method.
 
 ```go
-c := httpclient.New()
-res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.EnableDump())
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+client := httpclient.New()
+_, err := client.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=",
+	httpclient.EnableDump(),
+	httpclient.Before(func(r *req.Request) {
+		r.OnAfterResponse(func(_ *req.Client, resp *req.Response) error {
+			fmt.Print(resp.Dump())
+			return nil
+		})
+	}),
+)
+if err != nil {
+	log.Fatal(err)
+}
 ```
 
 ### <a id="optionbuilder-dumptofile"></a>OptionBuilder.DumpToFile
@@ -549,28 +603,39 @@ DumpToFile configures file output for one request and releases the file after ea
 
 ### <a id="trace"></a>Trace
 
-Trace enables req's request-level trace output.
+Trace collects network timings for a single request.
 
 ```go
-c := httpclient.New()
-res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.Trace())
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+client := httpclient.New()
+var request *req.Request
+_, err := client.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=",
+	httpclient.Trace(),
+	httpclient.Before(func(r *req.Request) {
+		request = r
+	}),
+)
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println("Total:", request.TraceInfo().TotalTime.Round(time.Millisecond))
+// Total: 124ms
 ```
 
 ### <a id="traceall"></a>TraceAll
 
-TraceAll enables req's client-level trace output for all requests.
+TraceAll collects network timings for each request on the client.
 
 ```go
-c := httpclient.New(httpclient.TraceAll())
-res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+client := httpclient.New(httpclient.TraceAll())
+resp, err := client.Req().R().Get("https://httpbin.org/base64/aGVsbG8=")
+if err != nil {
+	log.Fatal(err)
+}
+timing := resp.TraceInfo()
+fmt.Printf("DNS %s, TLS %s, first byte %s, total %s\n",
+	timing.DNSLookupTime.Round(time.Millisecond), timing.TLSHandshakeTime.Round(time.Millisecond),
+	timing.FirstResponseTime.Round(time.Millisecond), timing.TotalTime.Round(time.Millisecond))
+// DNS 67ms, TLS 49ms, first byte 34ms, total 186ms
 ```
 
 ## Download Options

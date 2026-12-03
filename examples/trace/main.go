@@ -5,17 +5,28 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"github.com/goforj/httpclient"
+	"github.com/imroc/req/v3"
+	"log"
+	"time"
 )
 
 func main() {
-	// Trace enables req's request-level trace output.
+	// Trace collects network timings for a single request.
 
-	// Example: trace a single request
-	c := httpclient.New()
-	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.Trace())
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
+	// Example: read the timing of one request
+	client := httpclient.New()
+	var request *req.Request
+	_, err := client.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=",
+		httpclient.Trace(),
+		httpclient.Before(func(r *req.Request) {
+			request = r
+		}),
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Total:", request.TraceInfo().TotalTime.Round(time.Millisecond))
+	// Total: 124ms
 }

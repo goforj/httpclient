@@ -9,18 +9,25 @@ import (
 	"github.com/imroc/req/v3"
 )
 
-// EnableDump enables req's request-level dump output.
+// EnableDump buffers a single request and response in memory.
+// Read the buffered output with the underlying req response's Dump method.
 // @group Debugging
 //
-// Applies to individual requests only.
-// Example: dump a single request
+// Example: print a buffered dump
 //
-//	c := httpclient.New()
-//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.EnableDump())
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	client := httpclient.New()
+//	_, err := client.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=",
+//		httpclient.EnableDump(),
+//		httpclient.Before(func(r *req.Request) {
+//			r.OnAfterResponse(func(_ *req.Client, resp *req.Response) error {
+//				fmt.Print(resp.Dump())
+//				return nil
+//			})
+//		}),
+//	)
+//	if err != nil {
+//		log.Fatal(err)
+//	}
 func EnableDump() OptionBuilder {
 	return OptionBuilder{}.EnableDump()
 }
@@ -31,19 +38,27 @@ func (b OptionBuilder) EnableDump() OptionBuilder {
 	}))
 }
 
-// DumpTo enables req's request-level dump output to a writer.
+// DumpTo writes a single request and response to the given writer.
 // @group Debugging
 //
-// Applies to individual requests only.
-// Example: dump to a buffer
+// Example: print one request and response
 //
-//	var buf bytes.Buffer
-//	c := httpclient.New()
-//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.DumpTo(&buf))
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	client := httpclient.New()
+//	_, err := client.Get[string](context.Background(),
+//		"https://httpbin.org/base64/aGVsbG8=",
+//		httpclient.DumpTo(os.Stdout),
+//	)
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	// :method: GET
+//	// :path: /base64/aGVsbG8=
+//	// ...
+//	// :status: 200
+//	// ...
+//	// content-type: text/plain; charset=utf-8
+//	// ...
+//	// hello
 func DumpTo(output io.Writer) OptionBuilder {
 	return OptionBuilder{}.DumpTo(output)
 }
@@ -101,18 +116,16 @@ func (path dumpFileWriter) Write(data []byte) (int, error) {
 	return written, errors.Join(err, file.Close())
 }
 
-// DumpAll enables req's client-level dump output for all requests.
+// DumpAll prints the request and response for every call made by a client.
 // @group Debugging
 //
-// Applies to the client configuration only.
-// Example: dump every request and response
+// Example: print all calls made by the client
 //
-//	c := httpclient.New(httpclient.DumpAll())
-//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	client := httpclient.New(httpclient.DumpAll())
+//	_, err := client.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
 func DumpAll() OptionBuilder {
 	return OptionBuilder{}.DumpAll()
 }
@@ -123,18 +136,18 @@ func (b OptionBuilder) DumpAll() OptionBuilder {
 	}))
 }
 
-// DumpEachRequest enables request-level dumps for each request on the client.
+// DumpEachRequest buffers a dump for each request on the client.
+// Read each buffered dump with the underlying req response's Dump method.
 // @group Debugging
 //
-// Applies to the client configuration only.
-// Example: dump each request as it is sent
+// Example: print a buffered response dump
 //
-//	c := httpclient.New(httpclient.DumpEachRequest())
-//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	client := httpclient.New(httpclient.DumpEachRequest())
+//	resp, err := client.Req().R().Get("https://httpbin.org/base64/aGVsbG8=")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	fmt.Print(resp.Dump())
 func DumpEachRequest() OptionBuilder {
 	return OptionBuilder{}.DumpEachRequest()
 }
@@ -179,18 +192,24 @@ func (b OptionBuilder) DumpEachRequestTo(output io.Writer) OptionBuilder {
 	}))
 }
 
-// Trace enables req's request-level trace output.
+// Trace collects network timings for a single request.
 // @group Debugging
 //
-// Applies to individual requests only.
-// Example: trace a single request
+// Example: read the timing of one request
 //
-//	c := httpclient.New()
-//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid", httpclient.Trace())
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	client := httpclient.New()
+//	var request *req.Request
+//	_, err := client.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=",
+//		httpclient.Trace(),
+//		httpclient.Before(func(r *req.Request) {
+//			request = r
+//		}),
+//	)
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	fmt.Println("Total:", request.TraceInfo().TotalTime.Round(time.Millisecond))
+//	// Total: 124ms
 func Trace() OptionBuilder {
 	return OptionBuilder{}.Trace()
 }
@@ -201,18 +220,21 @@ func (b OptionBuilder) Trace() OptionBuilder {
 	}))
 }
 
-// TraceAll enables req's client-level trace output for all requests.
+// TraceAll collects network timings for each request on the client.
 // @group Debugging
 //
-// Applies to the client configuration only.
-// Example: trace all requests
+// Example: read DNS, TLS, and response timings
 //
-//	c := httpclient.New(httpclient.TraceAll())
-//	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	client := httpclient.New(httpclient.TraceAll())
+//	resp, err := client.Req().R().Get("https://httpbin.org/base64/aGVsbG8=")
+//	if err != nil {
+//		log.Fatal(err)
+//	}
+//	timing := resp.TraceInfo()
+//	fmt.Printf("DNS %s, TLS %s, first byte %s, total %s\n",
+//		timing.DNSLookupTime.Round(time.Millisecond), timing.TLSHandshakeTime.Round(time.Millisecond),
+//		timing.FirstResponseTime.Round(time.Millisecond), timing.TotalTime.Round(time.Millisecond))
+//	// DNS 67ms, TLS 49ms, first byte 34ms, total 186ms
 func TraceAll() OptionBuilder {
 	return OptionBuilder{}.TraceAll()
 }

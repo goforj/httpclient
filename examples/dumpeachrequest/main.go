@@ -4,18 +4,20 @@
 package main
 
 import (
-	"context"
+	"fmt"
 	"github.com/goforj/httpclient"
+	"log"
 )
 
 func main() {
-	// DumpEachRequest enables request-level dumps for each request on the client.
+	// DumpEachRequest buffers a dump for each request on the client.
+	// Read each buffered dump with the underlying req response's Dump method.
 
-	// Example: dump each request as it is sent
-	c := httpclient.New(httpclient.DumpEachRequest())
-	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
+	// Example: print a buffered response dump
+	client := httpclient.New(httpclient.DumpEachRequest())
+	resp, err := client.Req().R().Get("https://httpbin.org/base64/aGVsbG8=")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Print(resp.Dump())
 }

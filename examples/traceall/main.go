@@ -4,18 +4,24 @@
 package main
 
 import (
-	"context"
+	"fmt"
 	"github.com/goforj/httpclient"
+	"log"
+	"time"
 )
 
 func main() {
-	// TraceAll enables req's client-level trace output for all requests.
+	// TraceAll collects network timings for each request on the client.
 
-	// Example: trace all requests
-	c := httpclient.New(httpclient.TraceAll())
-	res, _ := c.Get[map[string]any](context.Background(), "https://httpbin.org/uuid")
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
+	// Example: read DNS, TLS, and response timings
+	client := httpclient.New(httpclient.TraceAll())
+	resp, err := client.Req().R().Get("https://httpbin.org/base64/aGVsbG8=")
+	if err != nil {
+		log.Fatal(err)
+	}
+	timing := resp.TraceInfo()
+	fmt.Printf("DNS %s, TLS %s, first byte %s, total %s\n",
+		timing.DNSLookupTime.Round(time.Millisecond), timing.TLSHandshakeTime.Round(time.Millisecond),
+		timing.FirstResponseTime.Round(time.Millisecond), timing.TotalTime.Round(time.Millisecond))
+	// DNS 67ms, TLS 49ms, first byte 34ms, total 186ms
 }
