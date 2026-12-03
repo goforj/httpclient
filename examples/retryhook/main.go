@@ -4,28 +4,16 @@
 package main
 
 import (
-	"context"
+	"fmt"
 	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 )
 
 func main() {
-	// RetryHook registers a retry hook for a request.
-	// Runs before each retry attempt; no hooks are configured by default.
+	// RetryHook registers a callback that runs before each retry attempt.
 
-	// Example: hook on retry
-	// Apply to all requests
-	c := httpclient.New(httpclient.RetryHook(func(_ *req.Response, _ error) {}))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
-
-	// Apply to a single request
-	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryHook(func(_ *req.Response, _ error) {}))
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
+	// Example: log the error before a retry
+	_ = httpclient.New(httpclient.RetryCount(2).RetryHook(func(_ *req.Response, err error) {
+		fmt.Printf("retrying after %v\n", err)
+	}))
 }

@@ -12,15 +12,16 @@ func main() {
 	// UploadProgress enables a default progress spinner and bar for uploads.
 
 	// Example: upload with automatic progress
-	c := httpclient.New()
-	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
-		httpclient.File("file", "/tmp/report.bin"),
+	client := httpclient.New()
+	res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+		httpclient.FileBytes("file", "report.txt", []byte("hello")),
 		httpclient.UploadProgress(),
 	)
-	httpclient.Dump(res)
+	if err != nil {
+		panic(err)
+	}
+	httpclient.Dump(res["files"])
 	// #map[string]interface {} {
-	//   files => #map[string]interface {} {
-	//     file => "<file>" #string
-	//   }
+	//    file => "hello" #string
 	// }
 }

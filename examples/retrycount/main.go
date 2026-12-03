@@ -3,30 +3,12 @@
 
 package main
 
-import (
-	"context"
-	"github.com/goforj/httpclient"
-)
+import "github.com/goforj/httpclient"
 
 func main() {
-	// RetryCount enables retry for a request and sets the maximum retry count.
-	// Default behavior from req: retries are disabled (count = 0). When enabled,
-	// retries happen only on request errors unless RetryCondition is set, and the
-	// default interval is a fixed 100ms between attempts.
+	// RetryCount sets the maximum number of retries after the first attempt.
+	// It defaults to zero. With retries enabled, the default policy retries transport errors with a fixed 100ms delay.
 
-	// Example: retry count
-	// Apply to all requests
-	c := httpclient.New(httpclient.RetryCount(2))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
-
-	// Apply to a single request
-	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryCount(2))
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
+	// Example: allow up to two retries
+	_ = httpclient.New(httpclient.RetryCount(2))
 }

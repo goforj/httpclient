@@ -88,15 +88,22 @@ func (b OptionBuilder) Middleware(mw ...req.RequestMiddleware) OptionBuilder {
 // ErrorMapper sets a custom error mapper for non-2xx responses.
 // @group Client Options
 //
-// Applies only to the client configuration.
-// Example: map error responses
+// Example: map a 500 response
 //
-//	c := httpclient.New(httpclient.ErrorMapper(func(resp *req.Response) error {
-//		return fmt.Errorf("status %d", resp.StatusCode)
-//	}))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/500")
-//	httpclient.Dump(res)
-//	// map[string]interface {}(nil)
+//	var transport httpclienttest.Transport
+//	transport.Respond(http.MethodGet, "/orders/42",
+//		httpclienttest.Response{StatusCode: http.StatusInternalServerError},
+//	)
+//	client := httpclient.New(
+//		httpclient.BaseURL("https://api.example.test"),
+//		httpclient.Transport(&transport),
+//		httpclient.ErrorMapper(func(resp *req.Response) error {
+//			return fmt.Errorf("orders API returned status %d", resp.StatusCode)
+//		}),
+//	)
+//	_, err := client.Get[string](context.Background(), "/orders/42")
+//	fmt.Println(err)
+//	// orders API returned status 500
 func ErrorMapper(fn ErrorMapperFunc) OptionBuilder {
 	return OptionBuilder{}.ErrorMapper(fn)
 }
@@ -108,15 +115,12 @@ func (b OptionBuilder) ErrorMapper(fn ErrorMapperFunc) OptionBuilder {
 }
 
 // Proxy sets a proxy URL for the client.
+// Use a URL for a proxy you can reach.
 // @group Client Options
 //
-// Applies to client configuration only.
-// Example: set proxy URL
+// Example: configure a proxy
 //
-//	c := httpclient.New(httpclient.Proxy("http://localhost:8080"))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get")
-//	httpclient.Dump(res)
-//	// map[string]interface {}(nil)
+//	_ = httpclient.New(httpclient.Proxy("http://localhost:8080"))
 func Proxy(proxyURL string) OptionBuilder {
 	return OptionBuilder{}.Proxy(proxyURL)
 }
@@ -130,18 +134,13 @@ func (b OptionBuilder) Proxy(proxyURL string) OptionBuilder {
 	}))
 }
 
-// ProxyFunc sets a proxy function for the client.
+// ProxyFunc selects a proxy for each request.
+// Pass http.ProxyFromEnvironment to use the HTTP proxy settings in the environment.
 // @group Client Options
 //
-// Applies to client configuration only.
-// Example: set proxy function
+// Example: configure a proxy function
 //
-//	c := httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
-//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-//	httpclient.Dump(res)
-//	// #map[string]interface {} {
-//	//   uuid => "<uuid>" #string
-//	// }
+//	_ = httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
 func ProxyFunc(fn func(*http.Request) (*url.URL, error)) OptionBuilder {
 	return OptionBuilder{}.ProxyFunc(fn)
 }

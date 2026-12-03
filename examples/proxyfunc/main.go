@@ -4,19 +4,14 @@
 package main
 
 import (
-	"context"
 	"github.com/goforj/httpclient"
 	"net/http"
 )
 
 func main() {
-	// ProxyFunc sets a proxy function for the client.
+	// ProxyFunc selects a proxy for each request.
+	// Pass http.ProxyFromEnvironment to use the HTTP proxy settings in the environment.
 
-	// Example: set proxy function
-	c := httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
-	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-	httpclient.Dump(res)
-	// #map[string]interface {} {
-	//   uuid => "<uuid>" #string
-	// }
+	// Example: configure a proxy function
+	_ = httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
 }

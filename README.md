@@ -16,23 +16,31 @@ Send HTTP requests, decode responses into Go types, and configure retries and au
 <!-- goforj:release-badges:end -->
     <a href="https://codecov.io/gh/goforj/httpclient"><img src="https://codecov.io/gh/goforj/httpclient/graph/badge.svg" alt="Coverage"></a>
 <!-- test-count:embed:start -->
-    <img src="https://img.shields.io/badge/tests-281-brightgreen" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-277-brightgreen" alt="Tests">
 <!-- test-count:embed:end -->
 
 </p>
 
 <!-- goforj:navigation:start -->
 <p align="center">
-  <a href="#quick-start">Quick Start</a> ·
   <a href="#installation">Installation</a> ·
+  <a href="#quick-start">Quick Start</a> ·
   <a href="#debugging-and-tracing">Debugging</a> ·
   <a href="#api-index">API</a>
 </p>
 <!-- goforj:navigation:end -->
 
+## Installation
+
+From a Go module with Go 1.27 or newer, run the install command.
+
+```bash
+go get github.com/goforj/httpclient
+```
+
 ## Quick Start
 
-Use `Client.Get` to fetch a public GitHub repository and decode its JSON response into a Go struct.
+Use `Client.Get` to fetch a public GitHub repository and decode its JSON response into a Go struct. Save the example as `main.go` in your module and run `go run .`.
 
 <!-- quick-start:embed:start -->
 
@@ -68,23 +76,17 @@ func main() {
 
 From the repository root, run `go run ./examples/quick-start`. The program prints `goforj/httpclient`.
 
-## Installation
+## Status and Headers
 
-httpclient requires Go 1.27 or newer.
+Typed requests such as `Client.Get[T]` return an [HTTPError](#httperror-error) by default for statuses outside 2xx. Use `errors.As` to inspect its status code, headers, and body.
 
-```bash
-go get github.com/goforj/httpclient
-```
+Use [Client.Send](#client-send) when you need to handle the response directly, such as a conditional request that returns 304. It returns an `*http.Response` as soon as the headers arrive. Close the response body when you finish reading it.
 
 ## Context and Retries
 
 Pass the caller's context as the first argument to each request. Use `context.WithTimeout` to bound the whole operation, including retries and the time between them. The client `Timeout` applies to each HTTP attempt.
 
-Retries are opt-in. Set `RetryCount` to retry transport failures, and use `RetryCondition` to select HTTP statuses to retry. On 429 and 503, a valid `Retry-After` can extend the configured delay. When that delay would exceed the context deadline, the client returns the last response. Canceling the context interrupts the wait.
-
-## Status and Headers
-
-Use [Client.Send](#client-send) to read status and headers for any HTTP response, including conditional requests that return 304. It returns an `*http.Response` as soon as the headers arrive. Close the body after reading it.
+Set [RetryCount](#retrycount) to enable retries on transport errors. To retry an HTTP status, also set a [RetryCondition](#retrycondition). Pass the options to `New` for client defaults or to a request method for a single call. On 429 and 503, a valid `Retry-After` can extend the configured delay. When that delay would exceed the context deadline, the client returns the last response. Canceling the context interrupts the wait.
 
 ## Testing
 
@@ -142,15 +144,15 @@ From the repository root, run `go run ./examples/testing`.
 
 ## Debugging and Tracing
 
-- `HTTP_TRACE=1` enables request/response dumps for all requests.
-- `httpclient.EnableDump()` enables dump for a single request.
-- `httpclient.DumpEachRequest()` enables per-request dumps on a client.
+Pass `httpclient.EnableDump()` to dump a single request and its response. Use `httpclient.DumpEachRequest()` to dump every request and response on a client.
+
+Setting `HTTP_TRACE` to any value enables request and response dumps for newly created clients. Unset it before creating a client to disable environment-controlled dumps. Dumps include headers and bodies, which can contain credentials and other private data.
 
 ## Development
 
 Run `make test` and `make vet` from the repository root. After changing GoDoc examples or the examples embedded above, run `make generate` to refresh the README and example programs.
 
-The test suite compiles the [example programs](./examples). It runs the testing example against the recording transport and checks its output.
+The test suite compiles the [example programs](./examples). It also runs the retry, error handling, and testing examples against the recording transport and checks their output.
 
 See [Migrate from Httpx](docs/migration/from-httpx.md) for the import change and supported legacy versions.
 
@@ -164,17 +166,15 @@ See [Migrate from Httpx](docs/migration/from-httpx.md) for the import change and
 | **Browser Profiles** | [AsChrome](#aschrome) · [AsFirefox](#asfirefox) · [AsMobile](#asmobile) · [AsSafari](#assafari) |
 | **Client** | [Client.Raw](#client-raw) · [Client.Req](#client-req) · [Default](#default) · [New](#new) |
 | **Client Options** | [BaseURL](#baseurl) · [CookieJar](#cookiejar) · [ErrorMapper](#errormapper) · [Middleware](#middleware) · [Proxy](#proxy) · [ProxyFunc](#proxyfunc) · [Redirect](#redirect) · [Transport](#transport) |
-| **Debugging** | [Dump](#dump) · [DumpAll](#dumpall) · [DumpEachRequest](#dumpeachrequest) · [DumpEachRequestTo](#dumpeachrequestto) · [DumpTo](#dumpto) · [DumpToFile](#dumptofile) · [EnableDump](#enabledump) · [Trace](#trace) · [TraceAll](#traceall) |
+| **Debugging** | [Dump](#dump) · [DumpAll](#dumpall) · [DumpEachRequest](#dumpeachrequest) · [DumpEachRequestTo](#dumpeachrequestto) · [DumpTo](#dumpto) · [DumpToFile](#dumptofile) · [EnableDump](#enabledump) · [OptionBuilder.DumpToFile](#optionbuilder-dumptofile) · [Trace](#trace) · [TraceAll](#traceall) |
 | **Download Options** | [OutputFile](#outputfile) |
 | **Errors** | [HTTPError.Error](#httperror-error) |
-| **Other** | [OptionBuilder.DumpToFile](#optionbuilder-dumptofile) · [dumpFileWriter.Write](#dumpfilewriter-write) · [requestContext.Value](#requestcontext-value) |
 | **Request Composition** | [Body](#body) · [Form](#form) · [Header](#header) · [Headers](#headers) · [JSON](#json) · [Path](#path) · [Paths](#paths) · [Queries](#queries) · [Query](#query) · [UserAgent](#useragent) |
 | **Request Control** | [Before](#before) · [Timeout](#timeout) |
 | **Requests** | [Client.Delete](#client-delete) · [Client.Get](#client-get) · [Client.Head](#client-head) · [Client.Options](#client-options) · [Client.Patch](#client-patch) · [Client.Post](#client-post) · [Client.Put](#client-put) · [Client.Send](#client-send) · [Delete](#delete) · [Do](#do) · [Get](#get) · [Head](#head) · [Options](#options) · [Patch](#patch) · [Post](#post) · [Put](#put) |
 | **Retry** | [RetryBackoff](#retrybackoff) · [RetryCondition](#retrycondition) · [RetryCount](#retrycount) · [RetryFixedInterval](#retryfixedinterval) · [RetryHook](#retryhook) · [RetryInterval](#retryinterval) |
 | **Retry (Client)** | [Retry](#retry) |
 | **Upload Options** | [File](#file) · [FileBytes](#filebytes) · [FileReader](#filereader) · [Files](#files) · [UploadCallback](#uploadcallback) · [UploadCallbackWithInterval](#uploadcallbackwithinterval) · [UploadProgress](#uploadprogress) |
-| **Advanced** | [TLSFingerprint](#tlsfingerprint) · [TLSFingerprintAndroid](#tlsfingerprintandroid) · [TLSFingerprintChrome](#tlsfingerprintchrome) · [TLSFingerprintEdge](#tlsfingerprintedge) · [TLSFingerprintFirefox](#tlsfingerprintfirefox) · [TLSFingerprintIOS](#tlsfingerprintios) · [TLSFingerprintRandomized](#tlsfingerprintrandomized) · [TLSFingerprintSafari](#tlsfingerprintsafari) |
 
 
 ## Auth
@@ -256,6 +256,18 @@ httpclient.Dump(res)
 
 ## Browser Profiles
 
+<a id="advanced"></a>
+<a id="tlsfingerprint"></a>
+<a id="tlsfingerprintandroid"></a>
+<a id="tlsfingerprintchrome"></a>
+<a id="tlsfingerprintedge"></a>
+<a id="tlsfingerprintfirefox"></a>
+<a id="tlsfingerprintios"></a>
+<a id="tlsfingerprintrandomized"></a>
+<a id="tlsfingerprintsafari"></a>
+
+Use `TLSFingerprint` to select a browser, mobile, or randomized TLS preset. [Go reference](https://pkg.go.dev/github.com/goforj/httpclient#TLSFingerprint)
+
 ### <a id="aschrome"></a>AsChrome
 
 AsChrome applies the Chrome browser profile (headers including User-Agent, TLS, and HTTP/2 behavior).
@@ -311,39 +323,12 @@ Default returns the shared default client.
 
 ### <a id="new"></a>New
 
-New creates a client with opinionated defaults and optional overrides.
+New creates a reusable client with optional defaults for each request.
 
 ```go
-var buf bytes.Buffer
-_ = httpclient.New(httpclient.
-	BaseURL("https://httpbin.org").
-	Timeout(5*time.Second).
-	Header("X-Trace", "1").
-	Header("Accept", "application/json").
-	Transport(http.RoundTripper(http.DefaultTransport)).
-	Middleware(func(_ *req.Client, r *req.Request) error {
-		r.SetHeader("X-Middleware", "1")
-		return nil
-	}).
-	ErrorMapper(func(resp *req.Response) error {
-		return fmt.Errorf("status %d", resp.StatusCode)
-	}).
-	DumpAll().
-	DumpEachRequest().
-	DumpEachRequestTo(&buf).
-	Retry(func(rc *req.Client) {
-		rc.SetCommonRetryCount(2)
-	}).
-	RetryCount(2).
-	RetryFixedInterval(200*time.Millisecond).
-	RetryBackoff(100*time.Millisecond, 2*time.Second).
-	RetryInterval(func(_ *req.Response, attempt int) time.Duration {
-		return time.Duration(attempt) * 100 * time.Millisecond
-	}).
-	RetryCondition(func(resp *req.Response, _ error) bool {
-		return resp != nil && resp.StatusCode == 503
-	}).
-	RetryHook(func(_ *req.Response, _ error) {}),
+_ = httpclient.New(
+	httpclient.BaseURL("https://api.github.com"),
+	httpclient.Timeout(5*time.Second),
 )
 ```
 
@@ -387,12 +372,20 @@ httpclient.Dump(res)
 ErrorMapper sets a custom error mapper for non-2xx responses.
 
 ```go
-c := httpclient.New(httpclient.ErrorMapper(func(resp *req.Response) error {
-	return fmt.Errorf("status %d", resp.StatusCode)
-}))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/500")
-httpclient.Dump(res)
-// map[string]interface {}(nil)
+var transport httpclienttest.Transport
+transport.Respond(http.MethodGet, "/orders/42",
+	httpclienttest.Response{StatusCode: http.StatusInternalServerError},
+)
+client := httpclient.New(
+	httpclient.BaseURL("https://api.example.test"),
+	httpclient.Transport(&transport),
+	httpclient.ErrorMapper(func(resp *req.Response) error {
+		return fmt.Errorf("orders API returned status %d", resp.StatusCode)
+	}),
+)
+_, err := client.Get[string](context.Background(), "/orders/42")
+fmt.Println(err)
+// orders API returned status 500
 ```
 
 ### <a id="middleware"></a>Middleware
@@ -416,25 +409,19 @@ httpclient.Dump(res)
 ### <a id="proxy"></a>Proxy
 
 Proxy sets a proxy URL for the client.
+Use a URL for a proxy you can reach.
 
 ```go
-c := httpclient.New(httpclient.Proxy("http://localhost:8080"))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get")
-httpclient.Dump(res)
-// map[string]interface {}(nil)
+_ = httpclient.New(httpclient.Proxy("http://localhost:8080"))
 ```
 
 ### <a id="proxyfunc"></a>ProxyFunc
 
-ProxyFunc sets a proxy function for the client.
+ProxyFunc selects a proxy for each request.
+Pass http.ProxyFromEnvironment to use the HTTP proxy settings in the environment.
 
 ```go
-c := httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+_ = httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
 ```
 
 ### <a id="redirect"></a>Redirect
@@ -556,6 +543,10 @@ httpclient.Dump(res)
 // }
 ```
 
+### <a id="optionbuilder-dumptofile"></a>OptionBuilder.DumpToFile
+
+DumpToFile configures file output for one request and releases the file after each write.
+
 ### <a id="trace"></a>Trace
 
 Trace enables req's request-level trace output.
@@ -602,33 +593,22 @@ httpclient.Dump(res)
 Error returns a short, human-friendly summary of the HTTP error.
 
 ```go
-type User struct {
-	Name string `json:"name"`
-}
-
-c := httpclient.New()
-res, err := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/404")
-httpclient.Dump(res)
-// map[string]interface {}(nil)
+var transport httpclienttest.Transport
+transport.Respond(http.MethodGet, "/orders/42",
+	httpclienttest.Response{StatusCode: http.StatusNotFound},
+)
+client := httpclient.New(
+	httpclient.BaseURL("https://api.example.test"),
+	httpclient.Transport(&transport),
+)
+_, err := client.Get[string](context.Background(), "/orders/42")
 var httpErr *httpclient.HTTPError
-if errors.As(err, &httpErr) {
-	_ = httpErr.StatusCode
+if !errors.As(err, &httpErr) {
+	panic(fmt.Sprintf("expected an HTTP error, got %v", err))
 }
+fmt.Println(httpErr.StatusCode)
+// 404
 ```
-
-## Other
-
-### <a id="optionbuilder-dumptofile"></a>OptionBuilder.DumpToFile
-
-DumpToFile configures file output for one request and releases the file after each write.
-
-### <a id="dumpfilewriter-write"></a>dumpFileWriter.Write
-
-Write closes the file after each chunk because a caller may read a streamed response later.
-
-### <a id="requestcontext-value"></a>requestContext.Value
-
-Value gives the caller context priority over values installed during request setup.
 
 ## Request Composition
 
@@ -996,24 +976,7 @@ fmt.Println(res.StatusCode)
 
 ### <a id="delete"></a>Delete
 
-Delete issues a DELETE request using the provided client.
-Client.Delete offers the same operation as a method.
-
-```go
-type DeleteResponse struct {
-	URL string `json:"url"`
-}
-
-c := httpclient.New()
-res, err := httpclient.Delete[DeleteResponse](context.Background(), c, "https://httpbin.org/delete")
-if err != nil {
-	return
-}
-httpclient.Dump(res)
-// #DeleteResponse {
-//   URL => "https://httpbin.org/delete" #string
-// }
-```
+Delete issues a DELETE request using the provided client. See Client.Delete for an example.
 
 ### <a id="do"></a>Do
 
@@ -1040,276 +1003,101 @@ println(rawResp.StatusCode)
 
 ### <a id="get"></a>Get
 
-Get issues a GET request using the provided client.
-Client.Get offers the same operation as a method.
-
-_Example: bind to a struct_
-
-```go
-type GetResponse struct {
-	URL string `json:"url"`
-}
-
-c := httpclient.New()
-res, _ := httpclient.Get[GetResponse](context.Background(), c, "https://httpbin.org/get")
-httpclient.Dump(res)
-// #GetResponse {
-//   URL => "https://httpbin.org/get" #string
-// }
-```
-
-_Example: bind to a string body_
-
-```go
-resString, _ := httpclient.Get[string](context.Background(), c, "https://httpbin.org/uuid")
-println(resString)
-// {
-//   "uuid": "becbda6d-9950-4966-ae23-0369617ba065"
-// }
-```
+Get issues a GET request using the provided client. See Client.Get for an example.
 
 ### <a id="head"></a>Head
 
-Head issues a HEAD request using the provided client.
-It remains available for compatibility; new code can use Client.Head.
-
-```go
-c := httpclient.New()
-_, err := httpclient.Head[string](context.Background(), c, "https://httpbin.org/get")
-if err != nil {
-	return
-}
-```
+Head issues a HEAD request using the provided client. See Client.Head for an example.
 
 ### <a id="options"></a>Options
 
-Options issues an OPTIONS request using the provided client.
-It remains available for compatibility; new code can use Client.Options.
-
-```go
-c := httpclient.New()
-_, err := httpclient.Options[string](context.Background(), c, "https://httpbin.org/get")
-if err != nil {
-	return
-}
-```
+Options issues an OPTIONS request using the provided client. See Client.Options for an example.
 
 ### <a id="patch"></a>Patch
 
-Patch issues a PATCH request using the provided client.
-Client.Patch offers the same operation as a method.
-
-```go
-type UpdateUser struct {
-	Name string `json:"name"`
-}
-type UpdateUserResponse struct {
-	JSON UpdateUser `json:"json"`
-}
-
-c := httpclient.New()
-res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](context.Background(), c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
-if err != nil {
-	return
-}
-httpclient.Dump(res)
-// #UpdateUserResponse {
-//   JSON => #UpdateUser {
-//     Name => "Ana" #string
-//   }
-// }
-```
+Patch issues a PATCH request using the provided client. See Client.Patch for an example.
 
 ### <a id="post"></a>Post
 
-Post issues a POST request using the provided client.
-Client.Post offers the same operation as a method.
-
-```go
-type CreateUser struct {
-	Name string `json:"name"`
-}
-type CreateUserResponse struct {
-	JSON CreateUser `json:"json"`
-}
-
-c := httpclient.New()
-res, err := httpclient.Post[CreateUser, CreateUserResponse](context.Background(), c, "https://httpbin.org/post", CreateUser{Name: "Ana"})
-if err != nil {
-	return
-}
-httpclient.Dump(res)
-// #CreateUserResponse {
-//   JSON => #CreateUser {
-//     Name => "Ana" #string
-//   }
-// }
-```
+Post issues a POST request using the provided client. See Client.Post for an example.
 
 ### <a id="put"></a>Put
 
-Put issues a PUT request using the provided client.
-Client.Put offers the same operation as a method.
-
-```go
-type UpdateUser struct {
-	Name string `json:"name"`
-}
-type UpdateUserResponse struct {
-	JSON UpdateUser `json:"json"`
-}
-
-c := httpclient.New()
-res, err := httpclient.Put[UpdateUser, UpdateUserResponse](context.Background(), c, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
-if err != nil {
-	return
-}
-httpclient.Dump(res)
-// #UpdateUserResponse {
-//   JSON => #UpdateUser {
-//     Name => "Ana" #string
-//   }
-// }
-```
+Put issues a PUT request using the provided client. See Client.Put for an example.
 
 ## Retry
 
 ### <a id="retrybackoff"></a>RetryBackoff
 
-RetryBackoff sets a capped exponential backoff retry interval for a request.
-Overrides the req default interval (fixed 100ms) with jittered backoff.
+RetryBackoff sets a capped exponential backoff with jitter between retry attempts.
 
 ```go
-// Apply to all requests
-c := httpclient.New(httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
-
-// Apply to a single request
-res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+_ = httpclient.New(httpclient.RetryCount(2).RetryBackoff(100*time.Millisecond, 2*time.Second))
 ```
 
 ### <a id="retrycondition"></a>RetryCondition
 
-RetryCondition sets the retry condition for a request.
-Overrides the default behavior (retry only when a request error occurs).
+RetryCondition replaces the default retry condition for a request.
+Set RetryCount to enable retries. A transport failure can leave the HTTP response absent.
 
 ```go
-// Apply to all requests
-c := httpclient.New(httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
-	return resp != nil && resp.StatusCode == 503
-}))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/503")
-httpclient.Dump(res)
-// map[string]interface {}(nil)
-
-// Apply to a single request
-res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/503", httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
-	return resp != nil && resp.StatusCode == 503
-}))
-httpclient.Dump(res)
-// map[string]interface {}(nil)
+var transport httpclienttest.Transport
+transport.Respond(http.MethodGet, "/orders/42",
+	httpclienttest.Response{StatusCode: http.StatusServiceUnavailable},
+	httpclienttest.Response{Body: []byte("shipped")},
+)
+client := httpclient.New(
+	httpclient.BaseURL("https://api.example.test"),
+	httpclient.Transport(&transport),
+	httpclient.RetryCount(1),
+	httpclient.RetryFixedInterval(0),
+	httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
+		return resp != nil && resp.Response != nil && resp.StatusCode == http.StatusServiceUnavailable
+	}),
+)
+body, err := client.Get[string](context.Background(), "/orders/42")
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%s after %d attempts\n", body, len(transport.Requests()))
+// shipped after 2 attempts
 ```
 
 ### <a id="retrycount"></a>RetryCount
 
-RetryCount enables retry for a request and sets the maximum retry count.
-Default behavior from req: retries are disabled (count = 0). When enabled,
-retries happen only on request errors unless RetryCondition is set, and the
-default interval is a fixed 100ms between attempts.
+RetryCount sets the maximum number of retries after the first attempt.
+It defaults to zero. With retries enabled, the default policy retries transport errors with a fixed 100ms delay.
 
 ```go
-// Apply to all requests
-c := httpclient.New(httpclient.RetryCount(2))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
-
-// Apply to a single request
-res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryCount(2))
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+_ = httpclient.New(httpclient.RetryCount(2))
 ```
 
 ### <a id="retryfixedinterval"></a>RetryFixedInterval
 
-RetryFixedInterval sets a fixed retry interval for a request.
-Overrides the req default interval (fixed 100ms).
+RetryFixedInterval sets the delay between retry attempts.
 
 ```go
-// Apply to all requests
-c := httpclient.New(httpclient.RetryFixedInterval(200 * time.Millisecond))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
-
-// Apply to a single request
-res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryFixedInterval(200*time.Millisecond))
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+_ = httpclient.New(httpclient.RetryCount(2).RetryFixedInterval(200*time.Millisecond))
 ```
 
 ### <a id="retryhook"></a>RetryHook
 
-RetryHook registers a retry hook for a request.
-Runs before each retry attempt; no hooks are configured by default.
+RetryHook registers a callback that runs before each retry attempt.
 
 ```go
-// Apply to all requests
-c := httpclient.New(httpclient.RetryHook(func(_ *req.Response, _ error) {}))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
-
-// Apply to a single request
-res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryHook(func(_ *req.Response, _ error) {}))
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
+_ = httpclient.New(httpclient.RetryCount(2).RetryHook(func(_ *req.Response, err error) {
+	fmt.Printf("retrying after %v\n", err)
+}))
 ```
 
 ### <a id="retryinterval"></a>RetryInterval
 
-RetryInterval sets a custom retry interval function for a request.
-Overrides the req default interval (fixed 100ms).
+RetryInterval sets a function that computes the delay before each retry.
 
 ```go
-// Apply to all requests
-c := httpclient.New(httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
+_ = httpclient.New(httpclient.RetryCount(2).RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 	return time.Duration(attempt) * 100 * time.Millisecond
 }))
-res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
-
-// Apply to a single request
-res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
-	return time.Duration(attempt) * 100 * time.Millisecond
-}))
-httpclient.Dump(res)
-// #map[string]interface {} {
-//   uuid => "<uuid>" #string
-// }
 ```
 
 ## Retry (Client)
@@ -1332,13 +1120,27 @@ _ = httpclient.New(httpclient.Retry(func(rc *req.Client) {
 File attaches a file from disk as multipart form data.
 
 ```go
-c := httpclient.New()
-res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.File("file", "/tmp/report.txt"))
-httpclient.Dump(res)
+dir, err := os.MkdirTemp("", "httpclient-upload-")
+if err != nil {
+	panic(err)
+}
+defer os.RemoveAll(dir)
+
+path := filepath.Join(dir, "report.txt")
+if err := os.WriteFile(path, []byte("hello"), 0o600); err != nil {
+	panic(err)
+}
+
+client := httpclient.New()
+res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+	httpclient.File("file", path),
+)
+if err != nil {
+	panic(err)
+}
+httpclient.Dump(res["files"])
 // #map[string]interface {} {
-//   files => #map[string]interface {} {
-//     file => "hello" #string
-//   }
+//    file => "hello" #string
 // }
 ```
 
@@ -1347,13 +1149,16 @@ httpclient.Dump(res)
 FileBytes attaches a file from bytes as multipart form data.
 
 ```go
-c := httpclient.New()
-res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileBytes("file", "report.txt", []byte("hello")))
-httpclient.Dump(res)
+client := httpclient.New()
+res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+	httpclient.FileBytes("file", "report.txt", []byte("hello")),
+)
+if err != nil {
+	panic(err)
+}
+httpclient.Dump(res["files"])
 // #map[string]interface {} {
-//   files => #map[string]interface {} {
-//     file => "hello" #string
-//   }
+//    file => "hello" #string
 // }
 ```
 
@@ -1362,13 +1167,16 @@ httpclient.Dump(res)
 FileReader attaches a file from a reader as multipart form data.
 
 ```go
-c := httpclient.New()
-res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileReader("file", "report.txt", strings.NewReader("hello")))
-httpclient.Dump(res)
+client := httpclient.New()
+res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+	httpclient.FileReader("file", "report.txt", strings.NewReader("hello")),
+)
+if err != nil {
+	panic(err)
+}
+httpclient.Dump(res["files"])
 // #map[string]interface {} {
-//   files => #map[string]interface {} {
-//     file => "hello" #string
-//   }
+//    file => "hello" #string
 // }
 ```
 
@@ -1377,17 +1185,35 @@ httpclient.Dump(res)
 Files attaches multiple files from disk as multipart form data.
 
 ```go
-c := httpclient.New()
-res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.Files(map[string]string{
-	"fileA": "/tmp/a.txt",
-	"fileB": "/tmp/b.txt",
-}))
-httpclient.Dump(res)
+dir, err := os.MkdirTemp("", "httpclient-upload-")
+if err != nil {
+	panic(err)
+}
+defer os.RemoveAll(dir)
+
+first := filepath.Join(dir, "a.txt")
+second := filepath.Join(dir, "b.txt")
+if err := os.WriteFile(first, []byte("hello"), 0o600); err != nil {
+	panic(err)
+}
+if err := os.WriteFile(second, []byte("world"), 0o600); err != nil {
+	panic(err)
+}
+
+client := httpclient.New()
+res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+	httpclient.Files(map[string]string{
+		"fileA": first,
+		"fileB": second,
+	}),
+)
+if err != nil {
+	panic(err)
+}
+httpclient.Dump(res["files"])
 // #map[string]interface {} {
-//   files => #map[string]interface {} {
-//     fileA => "hello" #string
-//     fileB => "world" #string
-//   }
+//    fileA => "hello" #string
+//    fileB => "world" #string
 // }
 ```
 
@@ -1396,9 +1222,9 @@ httpclient.Dump(res)
 UploadCallback registers a callback for upload progress.
 
 ```go
-c := httpclient.New()
-res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
-	httpclient.File("file", "/tmp/report.bin"),
+client := httpclient.New()
+res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+	httpclient.FileBytes("file", "report.txt", []byte("hello")),
 	httpclient.UploadCallback(func(info req.UploadInfo) {
 		percent := float64(info.UploadedSize) / float64(info.FileSize) * 100
 		fmt.Printf("\rprogress: %.1f%%", percent)
@@ -1407,11 +1233,12 @@ res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https:/
 		}
 	}),
 )
-httpclient.Dump(res)
+if err != nil {
+	panic(err)
+}
+httpclient.Dump(res["files"])
 // #map[string]interface {} {
-//   files => #map[string]interface {} {
-//     file => "<file>" #string
-//   }
+//    file => "hello" #string
 // }
 ```
 
@@ -1420,9 +1247,9 @@ httpclient.Dump(res)
 UploadCallbackWithInterval registers a callback for upload progress with a minimum interval.
 
 ```go
-c := httpclient.New()
-res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
-	httpclient.File("file", "/tmp/report.bin"),
+client := httpclient.New()
+res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+	httpclient.FileBytes("file", "report.txt", []byte("hello")),
 	httpclient.UploadCallbackWithInterval(func(info req.UploadInfo) {
 		percent := float64(info.UploadedSize) / float64(info.FileSize) * 100
 		fmt.Printf("\rprogress: %.1f%% (%.0f bytes)", percent, float64(info.UploadedSize))
@@ -1431,11 +1258,12 @@ res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https:/
 		}
 	}, 200*time.Millisecond),
 )
-httpclient.Dump(res)
+if err != nil {
+	panic(err)
+}
+httpclient.Dump(res["files"])
 // #map[string]interface {} {
-//   files => #map[string]interface {} {
-//     file => "<file>" #string
-//   }
+//    file => "hello" #string
 // }
 ```
 
@@ -1444,82 +1272,17 @@ httpclient.Dump(res)
 UploadProgress enables a default progress spinner and bar for uploads.
 
 ```go
-c := httpclient.New()
-res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
-	httpclient.File("file", "/tmp/report.bin"),
+client := httpclient.New()
+res, err := client.Post[map[string]any](context.Background(), "https://httpbin.org/post", nil,
+	httpclient.FileBytes("file", "report.txt", []byte("hello")),
 	httpclient.UploadProgress(),
 )
-httpclient.Dump(res)
+if err != nil {
+	panic(err)
+}
+httpclient.Dump(res["files"])
 // #map[string]interface {} {
-//   files => #map[string]interface {} {
-//     file => "<file>" #string
-//   }
+//    file => "hello" #string
 // }
-```
-
-## Advanced
-
-### <a id="tlsfingerprint"></a>TLSFingerprint
-
-TLSFingerprint applies a TLS fingerprint preset.
-
-```go
-_ = httpclient.New(httpclient.TLSFingerprint(httpclient.TLSFingerprintChromeKind))
-```
-
-### <a id="tlsfingerprintandroid"></a>TLSFingerprintAndroid
-
-TLSFingerprintAndroid applies the Android TLS fingerprint preset.
-
-```go
-_ = httpclient.New(httpclient.TLSFingerprintAndroid())
-```
-
-### <a id="tlsfingerprintchrome"></a>TLSFingerprintChrome
-
-TLSFingerprintChrome applies the Chrome TLS fingerprint preset.
-
-```go
-_ = httpclient.New(httpclient.TLSFingerprintChrome())
-```
-
-### <a id="tlsfingerprintedge"></a>TLSFingerprintEdge
-
-TLSFingerprintEdge applies the Edge TLS fingerprint preset.
-
-```go
-_ = httpclient.New(httpclient.TLSFingerprintEdge())
-```
-
-### <a id="tlsfingerprintfirefox"></a>TLSFingerprintFirefox
-
-TLSFingerprintFirefox applies the Firefox TLS fingerprint preset.
-
-```go
-_ = httpclient.New(httpclient.TLSFingerprintFirefox())
-```
-
-### <a id="tlsfingerprintios"></a>TLSFingerprintIOS
-
-TLSFingerprintIOS applies the iOS TLS fingerprint preset.
-
-```go
-_ = httpclient.New(httpclient.TLSFingerprintIOS())
-```
-
-### <a id="tlsfingerprintrandomized"></a>TLSFingerprintRandomized
-
-TLSFingerprintRandomized applies a randomized TLS fingerprint preset.
-
-```go
-_ = httpclient.New(httpclient.TLSFingerprintRandomized())
-```
-
-### <a id="tlsfingerprintsafari"></a>TLSFingerprintSafari
-
-TLSFingerprintSafari applies the Safari TLS fingerprint preset.
-
-```go
-_ = httpclient.New(httpclient.TLSFingerprintSafari())
 ```
 <!-- api:embed:end -->

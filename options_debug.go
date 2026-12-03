@@ -71,6 +71,7 @@ func DumpToFile(filename string) OptionBuilder {
 }
 
 // DumpToFile configures file output for one request and releases the file after each write.
+// @group Debugging
 func (b OptionBuilder) DumpToFile(filename string) OptionBuilder {
 	return b.add(requestOnly(func(r *req.Request) {
 		file, err := os.Create(filename)
