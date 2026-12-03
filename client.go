@@ -85,50 +85,181 @@ func (c *Client) clone() *Client {
 	}
 }
 
-// Get issues a GET request using the provided client. See Client.Get for an example.
+// Get issues a GET request using the provided client.
+// Client.Get offers the same operation as a method.
 // @group Requests
+//
+// Example: bind to a struct
+//
+//	type GetResponse struct {
+//		URL string `json:"url"`
+//	}
+//
+//	c := httpclient.New()
+//	res, err := httpclient.Get[GetResponse](context.Background(), c, "https://httpbin.org/get")
+//	if err != nil {
+//		panic(err)
+//	}
+//	httpclient.Dump(res)
+//	// #main.GetResponse {
+//	//   +URL => "https://httpbin.org/get" #string
+//	// }
+//
+// Example: bind to a string body
+//
+//	resString, err := httpclient.Get[string](context.Background(), c, "https://httpbin.org/base64/aGVsbG8=")
+//	if err != nil {
+//		panic(err)
+//	}
+//	fmt.Println(resString)
+//	// hello
 func Get[T any](ctx context.Context, client *Client, url string, opts ...Option) (T, error) {
 	body, _, err := do[T](client, ctx, methodGet, url, nil, opts)
 	return body, err
 }
 
-// Post issues a POST request using the provided client. See Client.Post for an example.
+// Post issues a POST request using the provided client.
+// Client.Post offers the same operation as a method.
 // @group Requests
+//
+// Example: typed POST
+//
+//	type CreateUser struct {
+//		Name string `json:"name"`
+//	}
+//	type CreateUserResponse struct {
+//		JSON CreateUser `json:"json"`
+//	}
+//
+//	c := httpclient.New()
+//	res, err := httpclient.Post[CreateUser, CreateUserResponse](context.Background(), c, "https://httpbin.org/post", CreateUser{Name: "Ana"})
+//	if err != nil {
+//		panic(err)
+//	}
+//	httpclient.Dump(res)
+//	// #main.CreateUserResponse {
+//	//   +JSON   => #main.CreateUser {
+//	//     +Name => "Ana" #string
+//	//   }
+//	// }
 func Post[In any, Out any](ctx context.Context, client *Client, url string, body In, opts ...Option) (Out, error) {
 	out, _, err := do[Out](client, ctx, methodPost, url, body, opts)
 	return out, err
 }
 
-// Put issues a PUT request using the provided client. See Client.Put for an example.
+// Put issues a PUT request using the provided client.
+// Client.Put offers the same operation as a method.
 // @group Requests
+//
+// Example: typed PUT
+//
+//	type UpdateUser struct {
+//		Name string `json:"name"`
+//	}
+//	type UpdateUserResponse struct {
+//		JSON UpdateUser `json:"json"`
+//	}
+//
+//	c := httpclient.New()
+//	res, err := httpclient.Put[UpdateUser, UpdateUserResponse](context.Background(), c, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
+//	if err != nil {
+//		panic(err)
+//	}
+//	httpclient.Dump(res)
+//	// #main.UpdateUserResponse {
+//	//   +JSON   => #main.UpdateUser {
+//	//     +Name => "Ana" #string
+//	//   }
+//	// }
 func Put[In any, Out any](ctx context.Context, client *Client, url string, body In, opts ...Option) (Out, error) {
 	out, _, err := do[Out](client, ctx, methodPut, url, body, opts)
 	return out, err
 }
 
-// Patch issues a PATCH request using the provided client. See Client.Patch for an example.
+// Patch issues a PATCH request using the provided client.
+// Client.Patch offers the same operation as a method.
 // @group Requests
+//
+// Example: typed PATCH
+//
+//	type UpdateUser struct {
+//		Name string `json:"name"`
+//	}
+//	type UpdateUserResponse struct {
+//		JSON UpdateUser `json:"json"`
+//	}
+//
+//	c := httpclient.New()
+//	res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](context.Background(), c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
+//	if err != nil {
+//		panic(err)
+//	}
+//	httpclient.Dump(res)
+//	// #main.UpdateUserResponse {
+//	//   +JSON   => #main.UpdateUser {
+//	//     +Name => "Ana" #string
+//	//   }
+//	// }
 func Patch[In any, Out any](ctx context.Context, client *Client, url string, body In, opts ...Option) (Out, error) {
 	out, _, err := do[Out](client, ctx, methodPatch, url, body, opts)
 	return out, err
 }
 
-// Delete issues a DELETE request using the provided client. See Client.Delete for an example.
+// Delete issues a DELETE request using the provided client.
+// Client.Delete offers the same operation as a method.
 // @group Requests
+//
+// Example: typed DELETE
+//
+//	type DeleteResponse struct {
+//		URL string `json:"url"`
+//	}
+//
+//	c := httpclient.New()
+//	res, err := httpclient.Delete[DeleteResponse](context.Background(), c, "https://httpbin.org/delete")
+//	if err != nil {
+//		panic(err)
+//	}
+//	httpclient.Dump(res)
+//	// #main.DeleteResponse {
+//	//   +URL => "https://httpbin.org/delete" #string
+//	// }
 func Delete[T any](ctx context.Context, client *Client, url string, opts ...Option) (T, error) {
 	body, _, err := do[T](client, ctx, methodDelete, url, nil, opts)
 	return body, err
 }
 
-// Head issues a HEAD request using the provided client. See Client.Head for an example.
+// Head issues a HEAD request using the provided client.
+// Client.Head offers the same operation as a method.
 // @group Requests
+//
+// Example: HEAD request
+//
+//	c := httpclient.New()
+//	body, err := httpclient.Head[string](context.Background(), c, "https://httpbin.org/get")
+//	if err != nil {
+//		panic(err)
+//	}
+//	fmt.Println(len(body))
+//	// 0
 func Head[T any](ctx context.Context, client *Client, url string, opts ...Option) (T, error) {
 	body, _, err := do[T](client, ctx, methodHead, url, nil, opts)
 	return body, err
 }
 
-// Options issues an OPTIONS request using the provided client. See Client.Options for an example.
+// Options issues an OPTIONS request using the provided client.
+// Client.Options offers the same operation as a method.
 // @group Requests
+//
+// Example: OPTIONS request
+//
+//	c := httpclient.New()
+//	body, err := httpclient.Options[string](context.Background(), c, "https://httpbin.org/get")
+//	if err != nil {
+//		panic(err)
+//	}
+//	fmt.Println(len(body))
+//	// 0
 func Options[T any](ctx context.Context, client *Client, url string, opts ...Option) (T, error) {
 	body, _, err := do[T](client, ctx, methodOptions, url, nil, opts)
 	return body, err
