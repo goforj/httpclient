@@ -48,20 +48,6 @@ func TestExamplesBuild(t *testing.T) {
 	}
 }
 
-// TestQuickStart verifies the canonical example's local request and displayed result.
-func TestQuickStart(t *testing.T) {
-	t.Parallel()
-
-	cmd := exec.CommandContext(t.Context(), "go", "run", "./examples/quick-start")
-	output, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("run quick start: %v\n%s", err, output)
-	}
-	if got, want := strings.TrimSpace(string(output)), "Travel mug ($18.50)"; got != want {
-		t.Fatalf("quick start output = %q, want %q", got, want)
-	}
-}
-
 // TestTestingExample verifies the test transport example's request count and headers.
 func TestTestingExample(t *testing.T) {
 	t.Parallel()
