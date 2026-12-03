@@ -3,7 +3,10 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// UserAgent sets the User-Agent header on a request or client.
@@ -11,7 +14,7 @@ func main() {
 	// Example: set a User-Agent
 	// Apply to all requests
 	c := httpclient.New(httpclient.UserAgent("my-app/1.0"))
-	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
 	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
@@ -20,7 +23,7 @@ func main() {
 	// }
 
 	// Apply to a single request
-	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/headers", httpclient.UserAgent("my-app/1.0"))
+	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.UserAgent("my-app/1.0"))
 	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {

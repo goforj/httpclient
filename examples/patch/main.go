@@ -3,11 +3,14 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Patch issues a PATCH request using the provided client.
-	// It remains available for compatibility; new code can use Client.Patch.
+	// Client.Patch offers the same operation as a method.
 
 	// Example: typed PATCH
 	type UpdateUser struct {
@@ -18,7 +21,7 @@ func main() {
 	}
 
 	c := httpclient.New()
-	res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
+	res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](context.Background(), c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 	if err != nil {
 		return
 	}

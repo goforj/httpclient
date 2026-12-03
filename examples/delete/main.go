@@ -3,11 +3,14 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Delete issues a DELETE request using the provided client.
-	// It remains available for compatibility; new code can use Client.Delete.
+	// Client.Delete offers the same operation as a method.
 
 	// Example: typed DELETE
 	type DeleteResponse struct {
@@ -15,7 +18,7 @@ func main() {
 	}
 
 	c := httpclient.New()
-	res, err := httpclient.Delete[DeleteResponse](c, "https://httpbin.org/delete")
+	res, err := httpclient.Delete[DeleteResponse](context.Background(), c, "https://httpbin.org/delete")
 	if err != nil {
 		return
 	}

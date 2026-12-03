@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/goforj/httpclient"
 )
@@ -17,7 +18,7 @@ func main() {
 	}
 
 	c := httpclient.New()
-	res, err := c.Get[GetResponse]("https://httpbin.org/get")
+	res, err := c.Get[GetResponse](context.Background(), "https://httpbin.org/get")
 	fmt.Println(err == nil, res.URL)
 	// true https://httpbin.org/get
 }

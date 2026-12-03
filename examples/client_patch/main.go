@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"github.com/goforj/httpclient"
 )
@@ -20,7 +21,7 @@ func main() {
 	}
 
 	c := httpclient.New()
-	res, err := c.Patch[UpdateUserResponse]("https://httpbin.org/patch", UpdateUser{Name: "Ana"})
+	res, err := c.Patch[UpdateUserResponse](context.Background(), "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 	if err != nil {
 		return
 	}

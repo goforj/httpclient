@@ -17,14 +17,14 @@ import (
 //
 //	// Apply to all requests
 //	c := httpclient.New(httpclient.RetryCount(2))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryCount(2))
+//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryCount(2))
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -53,14 +53,14 @@ func (b OptionBuilder) RetryCount(count int) OptionBuilder {
 //
 //	// Apply to all requests
 //	c := httpclient.New(httpclient.RetryFixedInterval(200 * time.Millisecond))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryFixedInterval(200*time.Millisecond))
+//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryFixedInterval(200*time.Millisecond))
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -89,14 +89,14 @@ func (b OptionBuilder) RetryFixedInterval(interval time.Duration) OptionBuilder 
 //
 //	// Apply to all requests
 //	c := httpclient.New(httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
+//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -127,14 +127,14 @@ func (b OptionBuilder) RetryBackoff(min, max time.Duration) OptionBuilder {
 //	c := httpclient.New(httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 //		return time.Duration(attempt) * 100 * time.Millisecond
 //	}))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
+//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 //		return time.Duration(attempt) * 100 * time.Millisecond
 //	}))
 //	httpclient.Dump(res) // dumps map[string]any
@@ -167,12 +167,12 @@ func (b OptionBuilder) RetryInterval(fn req.GetRetryIntervalFunc) OptionBuilder 
 //	c := httpclient.New(httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
 //		return resp != nil && resp.StatusCode == 503
 //	}))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/status/503")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/503")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/status/503", httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
+//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/503", httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
 //		return resp != nil && resp.StatusCode == 503
 //	}))
 //	httpclient.Dump(res) // dumps map[string]any
@@ -201,14 +201,14 @@ func (b OptionBuilder) RetryCondition(condition req.RetryConditionFunc) OptionBu
 //
 //	// Apply to all requests
 //	c := httpclient.New(httpclient.RetryHook(func(_ *req.Response, _ error) {}))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
 //
 //	// Apply to a single request
-//	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryHook(func(_ *req.Response, _ error) {}))
+//	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryHook(func(_ *req.Response, _ error) {}))
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string

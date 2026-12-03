@@ -41,7 +41,7 @@ func TestHeaderAndHeaders(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, Header("X-Trace", "1").Header("Accept", "application/json"))
+	_, err := Get[string](t.Context(), c, srv.URL, Header("X-Trace", "1").Header("Accept", "application/json"))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -59,7 +59,7 @@ func TestUserAgent(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, UserAgent("httpclient-test/1.0"))
+	_, err := Get[string](t.Context(), c, srv.URL, UserAgent("httpclient-test/1.0"))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -74,7 +74,7 @@ func TestUserAgentRequestOverride(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, UserAgent("httpclient-client/1.0"), UserAgent("httpclient-request/1.0"))
+	_, err := Get[string](t.Context(), c, srv.URL, UserAgent("httpclient-client/1.0"), UserAgent("httpclient-request/1.0"))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -89,7 +89,7 @@ func TestQueryAndQueries(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, Query("q", "go", "ok", "1"))
+	_, err := Get[string](t.Context(), c, srv.URL, Query("q", "go", "ok", "1"))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -126,7 +126,7 @@ func TestQueriesFunctionAlone(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, Query("lang", "go", "ok", "1"))
+	_, err := Get[string](t.Context(), c, srv.URL, Query("lang", "go", "ok", "1"))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -144,7 +144,7 @@ func TestQueriesMap(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, Queries(map[string]string{
+	_, err := Get[string](t.Context(), c, srv.URL, Queries(map[string]string{
 		"lang": "go",
 		"ok":   "1",
 	}))
@@ -165,7 +165,7 @@ func TestPathAndPaths(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL+"/users/{id}", Path("id", 42))
+	_, err := Get[string](t.Context(), c, srv.URL+"/users/{id}", Path("id", 42))
 	if err != nil {
 		t.Fatalf("path request failed: %v", err)
 	}
@@ -177,7 +177,7 @@ func TestPathAndPaths(t *testing.T) {
 	srv2 := newCaptureServer(t, capture2)
 	defer srv2.Close()
 
-	_, err = Get[string](c, srv2.URL+"/orgs/{org}/users/{id}", Path("org", "goforj").Path("id", 7))
+	_, err = Get[string](t.Context(), c, srv2.URL+"/orgs/{org}/users/{id}", Path("org", "goforj").Path("id", 7))
 	if err != nil {
 		t.Fatalf("paths request failed: %v", err)
 	}
@@ -192,7 +192,7 @@ func TestPathsMap(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL+"/orgs/{org}/users/{id}", Paths(map[string]any{
+	_, err := Get[string](t.Context(), c, srv.URL+"/orgs/{org}/users/{id}", Paths(map[string]any{
 		"org": "goforj",
 		"id":  7,
 	}))
@@ -214,7 +214,7 @@ func TestBodyJSONForm(t *testing.T) {
 	}
 
 	c := New()
-	_, err := Post[any, string](c, srv.URL, nil, Body(payload{Name: "Ana"}))
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil, Body(payload{Name: "Ana"}))
 	if err != nil {
 		t.Fatalf("body request failed: %v", err)
 	}
@@ -233,7 +233,7 @@ func TestBodyJSONForm(t *testing.T) {
 	srv2 := newCaptureServer(t, capture2)
 	defer srv2.Close()
 
-	_, err = Post[any, string](c, srv2.URL, nil, JSON(payload{Name: "Bea"}))
+	_, err = Post[any, string](t.Context(), c, srv2.URL, nil, JSON(payload{Name: "Bea"}))
 	if err != nil {
 		t.Fatalf("json request failed: %v", err)
 	}
@@ -245,7 +245,7 @@ func TestBodyJSONForm(t *testing.T) {
 	srv3 := newCaptureServer(t, capture3)
 	defer srv3.Close()
 
-	_, err = Post[any, string](c, srv3.URL, nil, Form(map[string]string{"name": "Cam"}))
+	_, err = Post[any, string](t.Context(), c, srv3.URL, nil, Form(map[string]string{"name": "Cam"}))
 	if err != nil {
 		t.Fatalf("form request failed: %v", err)
 	}
@@ -274,7 +274,7 @@ func TestHeadersMap(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, Headers(map[string]string{
+	_, err := Get[string](t.Context(), c, srv.URL, Headers(map[string]string{
 		"X-Trace": "1",
 		"Accept":  "application/json",
 	}))
@@ -299,7 +299,7 @@ func TestTimeoutAndBefore(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, Before(func(r *req.Request) {
+	_, err := Get[string](t.Context(), c, srv.URL, Before(func(r *req.Request) {
 		r.SetHeader("X-Trace", "1")
 	}).Timeout(50*time.Millisecond))
 	if err != nil {
@@ -319,7 +319,7 @@ func TestSetBodyVariants(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Post[any, string](c, srv.URL, nil, Body("hello"))
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil, Body("hello"))
 	if err != nil {
 		t.Fatalf("string body request failed: %v", err)
 	}
@@ -330,7 +330,7 @@ func TestSetBodyVariants(t *testing.T) {
 	capture2 := &requestCapture{}
 	srv2 := newCaptureServer(t, capture2)
 	defer srv2.Close()
-	_, err = Post[any, string](c, srv2.URL, nil, Body([]byte("bytes")))
+	_, err = Post[any, string](t.Context(), c, srv2.URL, nil, Body([]byte("bytes")))
 	if err != nil {
 		t.Fatalf("bytes body request failed: %v", err)
 	}
@@ -341,7 +341,7 @@ func TestSetBodyVariants(t *testing.T) {
 	capture3 := &requestCapture{}
 	srv3 := newCaptureServer(t, capture3)
 	defer srv3.Close()
-	_, err = Post[any, string](c, srv3.URL, nil, Body(bytes.NewBufferString("reader")))
+	_, err = Post[any, string](t.Context(), c, srv3.URL, nil, Body(bytes.NewBufferString("reader")))
 	if err != nil {
 		t.Fatalf("reader body request failed: %v", err)
 	}

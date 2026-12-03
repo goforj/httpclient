@@ -3,7 +3,10 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Head issues a HEAD request using the provided client.
@@ -11,7 +14,7 @@ func main() {
 
 	// Example: HEAD request
 	c := httpclient.New()
-	_, err := httpclient.Head[string](c, "https://httpbin.org/get")
+	_, err := httpclient.Head[string](context.Background(), c, "https://httpbin.org/get")
 	if err != nil {
 		return
 	}

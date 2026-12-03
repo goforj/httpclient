@@ -26,7 +26,7 @@ func TestAutomaticZstdResponseDecompression(t *testing.T) {
 
 	client := New()
 	client.Raw().EnableAutoDecompress()
-	got, err := client.Get[string](server.URL)
+	got, err := client.Get[string](t.Context(), server.URL)
 	if err != nil {
 		t.Fatal(err)
 	}

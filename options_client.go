@@ -14,7 +14,7 @@ import (
 // Example: client base URL
 //
 //	c := httpclient.New(httpclient.BaseURL("https://httpbin.org"))
-//	res, _ := httpclient.Get[map[string]any](c, "/uuid")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "/uuid")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -36,7 +36,7 @@ func (b OptionBuilder) BaseURL(url string) OptionBuilder {
 // Example: wrap transport
 //
 //	c := httpclient.New(httpclient.Transport(http.RoundTripper(http.DefaultTransport)))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -66,7 +66,7 @@ func (b OptionBuilder) Transport(rt http.RoundTripper) OptionBuilder {
 //		r.SetHeader("X-Trace", "1")
 //		return nil
 //	}))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
@@ -94,7 +94,7 @@ func (b OptionBuilder) Middleware(mw ...req.RequestMiddleware) OptionBuilder {
 //	c := httpclient.New(httpclient.ErrorMapper(func(resp *req.Response) error {
 //		return fmt.Errorf("status %d", resp.StatusCode)
 //	}))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/status/500")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/500")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func ErrorMapper(fn ErrorMapperFunc) OptionBuilder {
@@ -114,7 +114,7 @@ func (b OptionBuilder) ErrorMapper(fn ErrorMapperFunc) OptionBuilder {
 // Example: set proxy URL
 //
 //	c := httpclient.New(httpclient.Proxy("http://localhost:8080"))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/get")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func Proxy(proxyURL string) OptionBuilder {
@@ -137,7 +137,7 @@ func (b OptionBuilder) Proxy(proxyURL string) OptionBuilder {
 // Example: set proxy function
 //
 //	c := httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
@@ -167,7 +167,7 @@ func (b OptionBuilder) ProxyFunc(fn func(*http.Request) (*url.URL, error)) Optio
 //		{Name: "session", Value: "abc123"},
 //	})
 //	c := httpclient.New(httpclient.CookieJar(jar))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/cookies")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/cookies")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   cookies => #map[string]interface {} {
@@ -191,7 +191,7 @@ func (b OptionBuilder) CookieJar(jar http.CookieJar) OptionBuilder {
 // Example: disable redirects
 //
 //	c := httpclient.New(httpclient.Redirect(req.NoRedirectPolicy()))
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/redirect/1")
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/redirect/1")
 //	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func Redirect(policies ...req.RedirectPolicy) OptionBuilder {

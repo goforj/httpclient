@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"github.com/goforj/httpclient"
 	"net/http"
 	"net/http/cookiejar"
@@ -20,7 +21,7 @@ func main() {
 		{Name: "session", Value: "abc123"},
 	})
 	c := httpclient.New(httpclient.CookieJar(jar))
-	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/cookies")
+	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/cookies")
 	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   cookies => #map[string]interface {} {

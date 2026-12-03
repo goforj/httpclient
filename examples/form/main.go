@@ -3,14 +3,17 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Form sets form data for the request.
 
 	// Example: submit a form
 	c := httpclient.New()
-	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Form(map[string]string{
+	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.Form(map[string]string{
 		"name": "alice",
 	}))
 	httpclient.Dump(res) // dumps map[string]any

@@ -35,7 +35,7 @@ func BenchmarkGenericGet(b *testing.B) {
 	b.Run("Function", func(b *testing.B) {
 		b.ReportAllocs()
 		for range b.N {
-			if _, err := Get[benchmarkHTTPResponse](c, "https://example.test"); err != nil {
+			if _, err := Get[benchmarkHTTPResponse](b.Context(), c, "https://example.test"); err != nil {
 				b.Fatalf("Get: %v", err)
 			}
 		}
@@ -43,7 +43,7 @@ func BenchmarkGenericGet(b *testing.B) {
 	b.Run("Method", func(b *testing.B) {
 		b.ReportAllocs()
 		for range b.N {
-			if _, err := c.Get[benchmarkHTTPResponse]("https://example.test"); err != nil {
+			if _, err := c.Get[benchmarkHTTPResponse](b.Context(), "https://example.test"); err != nil {
 				b.Fatalf("Get: %v", err)
 			}
 		}

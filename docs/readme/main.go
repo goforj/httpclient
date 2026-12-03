@@ -21,6 +21,8 @@ import (
 const (
 	quickStart     = "<!-- quick-start:embed:start -->"
 	quickEnd       = "<!-- quick-start:embed:end -->"
+	testingStart   = "<!-- testing:embed:start -->"
+	testingEnd     = "<!-- testing:embed:end -->"
 	apiStart       = "<!-- api:embed:start -->"
 	apiEnd         = "<!-- api:embed:end -->"
 	testCountStart = "<!-- test-count:embed:start -->"
@@ -59,15 +61,20 @@ func run() error {
 		return err
 	}
 
-	quickExample, err := os.ReadFile(filepath.Join(root, "examples", "quick-start", "main.go"))
-	if err != nil {
-		return err
-	}
-
-	quickBlock := "```go\n" + strings.TrimSpace(string(quickExample)) + "\n```"
-	out, err := replaceSection(string(data), quickStart, quickEnd, quickBlock)
-	if err != nil {
-		return err
+	out := string(data)
+	for _, example := range []struct{ directory, start, end string }{
+		{"quick-start", quickStart, quickEnd},
+		{"testing", testingStart, testingEnd},
+	} {
+		data, err := os.ReadFile(filepath.Join(root, "examples", example.directory, "main.go"))
+		if err != nil {
+			return err
+		}
+		block := "```go\n" + strings.TrimSpace(string(data)) + "\n```"
+		out, err = replaceSection(out, example.start, example.end, block)
+		if err != nil {
+			return err
+		}
 	}
 
 	out, err = replaceSection(out, apiStart, apiEnd, api)

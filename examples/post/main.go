@@ -3,11 +3,14 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Post issues a POST request using the provided client.
-	// It remains available for compatibility; new code can use Client.Post.
+	// Client.Post offers the same operation as a method.
 
 	// Example: typed POST
 	type CreateUser struct {
@@ -18,7 +21,7 @@ func main() {
 	}
 
 	c := httpclient.New()
-	res, err := httpclient.Post[CreateUser, CreateUserResponse](c, "https://httpbin.org/post", CreateUser{Name: "Ana"})
+	res, err := httpclient.Post[CreateUser, CreateUserResponse](context.Background(), c, "https://httpbin.org/post", CreateUser{Name: "Ana"})
 	if err != nil {
 		return
 	}

@@ -3,7 +3,10 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Headers sets multiple headers on a request or client.
@@ -14,7 +17,7 @@ func main() {
 		"X-Trace": "1",
 		"Accept":  "application/json",
 	}))
-	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
 	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
@@ -24,7 +27,7 @@ func main() {
 	// }
 
 	// Apply to a single request
-	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/headers", httpclient.Headers(map[string]string{
+	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Headers(map[string]string{
 		"X-Trace": "1",
 		"Accept":  "application/json",
 	}))

@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 	"time"
@@ -18,14 +19,14 @@ func main() {
 	c := httpclient.New(httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 		return time.Duration(attempt) * 100 * time.Millisecond
 	}))
-	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
 	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }
 
 	// Apply to a single request
-	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
+	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 		return time.Duration(attempt) * 100 * time.Millisecond
 	}))
 	httpclient.Dump(res) // dumps map[string]any

@@ -27,7 +27,7 @@ func TestDumpTo(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, DumpTo(buf))
+	_, err := Get[string](t.Context(), c, srv.URL, DumpTo(buf))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -43,7 +43,7 @@ func TestDumpToFile(t *testing.T) {
 
 	path := filepath.Join(t.TempDir(), "dump.txt")
 	c := New()
-	_, err := Get[string](c, srv.URL, DumpToFile(path))
+	_, err := Get[string](t.Context(), c, srv.URL, DumpToFile(path))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -69,7 +69,7 @@ func TestDumpToFileInvalidPath(t *testing.T) {
 	defer server.Close()
 
 	path := filepath.Join(t.TempDir(), "missing", "dump.txt")
-	_, err := Get[string](New(), server.URL, DumpToFile(path))
+	_, err := Get[string](t.Context(), New(), server.URL, DumpToFile(path))
 	if !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("expected a missing directory error, got %v", err)
 	}
@@ -92,7 +92,7 @@ func TestDumpAll(t *testing.T) {
 	defer srv.Close()
 
 	c := New(DumpAll())
-	_, err := Get[string](c, srv.URL)
+	_, err := Get[string](t.Context(), c, srv.URL)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -106,7 +106,7 @@ func TestDumpAndClientDump(t *testing.T) {
 	EnableDump().applyRequest(req)
 	req.SetURL(srv.URL)
 	req.Method = http.MethodGet
-	_, resp, err := Do[string](req)
+	_, resp, err := Do[string](t.Context(), req)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -121,7 +121,7 @@ func TestWithDumpEachRequestTo(t *testing.T) {
 	defer srv.Close()
 
 	c := New(DumpEachRequestTo(buf))
-	_, err := Get[string](c, srv.URL)
+	_, err := Get[string](t.Context(), c, srv.URL)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -152,7 +152,7 @@ func TestDumpEachRequestFunction(t *testing.T) {
 	defer srv.Close()
 
 	c := New(DumpEachRequest())
-	_, err := Get[string](c, srv.URL)
+	_, err := Get[string](t.Context(), c, srv.URL)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}

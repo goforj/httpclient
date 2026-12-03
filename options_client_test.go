@@ -26,7 +26,7 @@ func TestWithBaseURLAndHeaders(t *testing.T) {
 	defer srv.Close()
 
 	c := New(BaseURL(srv.URL).Header("X-Trace", "1"))
-	_, err := Get[string](c, "/users/1")
+	_, err := Get[string](t.Context(), c, "/users/1")
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -47,7 +47,7 @@ func TestWithHeaders(t *testing.T) {
 	defer srv.Close()
 
 	c := New(Header("Accept", "application/json"))
-	_, err := Get[string](c, srv.URL)
+	_, err := Get[string](t.Context(), c, srv.URL)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -64,7 +64,7 @@ func TestWithTimeout(t *testing.T) {
 	defer srv.Close()
 
 	c := New(Timeout(10 * time.Millisecond))
-	_, err := Get[string](c, srv.URL)
+	_, err := Get[string](t.Context(), c, srv.URL)
 	if err == nil {
 		t.Fatalf("expected timeout error")
 	}
@@ -79,7 +79,7 @@ func TestWithTransport(t *testing.T) {
 	})
 
 	c := New(Transport(custom))
-	_, err := Get[string](c, "https://example.com")
+	_, err := Get[string](t.Context(), c, "https://example.com")
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -95,7 +95,7 @@ func TestWithTransportNil(t *testing.T) {
 	defer srv.Close()
 
 	c := New(Transport(nil))
-	if _, err := Get[string](c, srv.URL); err != nil {
+	if _, err := Get[string](t.Context(), c, srv.URL); err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
 }
@@ -112,7 +112,7 @@ func TestWithMiddleware(t *testing.T) {
 		r.SetHeader("X-Trace", "1")
 		return nil
 	}))
-	_, err := Get[string](c, srv.URL)
+	_, err := Get[string](t.Context(), c, srv.URL)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -131,7 +131,7 @@ func TestWithErrorMapper(t *testing.T) {
 	c := New(ErrorMapper(func(_ *req.Response) error {
 		return want
 	}))
-	_, err := Get[string](c, srv.URL)
+	_, err := Get[string](t.Context(), c, srv.URL)
 	if !errors.Is(err, want) {
 		t.Fatalf("expected mapped error")
 	}

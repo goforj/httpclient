@@ -18,7 +18,7 @@ import (
 // Example: upload a file
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.File("file", "/tmp/report.txt"))
+//	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.File("file", "/tmp/report.txt"))
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
@@ -42,7 +42,7 @@ func (b OptionBuilder) File(paramName, filePath string) OptionBuilder {
 // Example: upload multiple files
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Files(map[string]string{
+//	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.Files(map[string]string{
 //		"fileA": "/tmp/a.txt",
 //		"fileB": "/tmp/b.txt",
 //	}))
@@ -70,7 +70,7 @@ func (b OptionBuilder) Files(files map[string]string) OptionBuilder {
 // Example: upload bytes as a file
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.FileBytes("file", "report.txt", []byte("hello")))
+//	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileBytes("file", "report.txt", []byte("hello")))
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
@@ -101,7 +101,7 @@ func (b OptionBuilder) FileBytes(paramName, filename string, content []byte) Opt
 // Example: upload from reader
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.FileReader("file", "report.txt", strings.NewReader("hello")))
+//	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileReader("file", "report.txt", strings.NewReader("hello")))
 //	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
@@ -154,7 +154,7 @@ func (b OptionBuilder) FileReader(paramName, filename string, reader io.Reader) 
 // Example: track upload progress
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
+//	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
 //		httpclient.File("file", "/tmp/report.bin"),
 //		httpclient.UploadCallback(func(info req.UploadInfo) {
 //			percent := float64(info.UploadedSize) / float64(info.FileSize) * 100
@@ -223,7 +223,7 @@ func (b OptionBuilder) UploadCallback(callback req.UploadCallback) OptionBuilder
 // Example: throttle upload progress updates
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
+//	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
 //		httpclient.File("file", "/tmp/report.bin"),
 //		httpclient.UploadCallbackWithInterval(func(info req.UploadInfo) {
 //			percent := float64(info.UploadedSize) / float64(info.FileSize) * 100
@@ -292,7 +292,7 @@ func (b OptionBuilder) UploadCallbackWithInterval(callback req.UploadCallback, m
 // Example: upload with automatic progress
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
+//	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil,
 //		httpclient.File("file", "/tmp/report.bin"),
 //		httpclient.UploadProgress(),
 //	)

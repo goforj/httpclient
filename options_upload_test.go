@@ -55,7 +55,7 @@ func TestFileAndFiles(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, nil,
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil,
 		File("file", fileA).Files(map[string]string{"fileB": fileB}),
 	)
 	if err != nil {
@@ -89,7 +89,7 @@ func TestFilesFunction(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, nil, Files(map[string]string{"file": file}))
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil, Files(map[string]string{"file": file}))
 	if err != nil {
 		t.Fatalf("upload failed: %v", err)
 	}
@@ -115,7 +115,7 @@ func TestFileBytes(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, nil, FileBytes("file", "report.txt", []byte("hello")))
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil, FileBytes("file", "report.txt", []byte("hello")))
 	if err != nil {
 		t.Fatalf("upload failed: %v", err)
 	}
@@ -176,7 +176,7 @@ func TestFileReaderSizes(t *testing.T) {
 			defer srv.Close()
 			c := New()
 
-			_, err := Post[any, string](c, srv.URL, nil,
+			_, err := Post[any, string](t.Context(), c, srv.URL, nil,
 				FileReader("file", "payload.bin", tc.reader).UploadCallback(func(info req.UploadInfo) {
 					if info.FileSize > 0 {
 						gotSize = info.FileSize
@@ -208,7 +208,7 @@ func TestFileReaderSeekError(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, nil,
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil,
 		FileReader("file", "payload.bin", &errorSeeker{}).UploadCallback(func(info req.UploadInfo) {
 			gotSize = info.FileSize
 		}),
@@ -243,7 +243,7 @@ func TestFileReaderSeekEndError(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, nil,
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil,
 		FileReader("file", "payload.bin", &partialSeeker{}).UploadCallback(func(info req.UploadInfo) {
 			gotSize = info.FileSize
 		}),
@@ -265,7 +265,7 @@ func TestFileReaderReadCloser(t *testing.T) {
 	c := New()
 
 	reader := io.NopCloser(bytes.NewReader([]byte("abc")))
-	_, err := Post[any, string](c, srv.URL, nil,
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil,
 		FileReader("file", "payload.bin", reader).UploadCallback(func(info req.UploadInfo) {
 			gotSize = info.FileSize
 		}),
@@ -323,7 +323,7 @@ func TestUploadCallbackFinal(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, nil,
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil,
 		FileBytes("file", "report.bin", []byte("payload")).UploadCallback(func(info req.UploadInfo) {
 			atomic.AddInt32(&calls, 1)
 			last = info
@@ -398,7 +398,7 @@ func TestUploadCallbackNoFile(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, "ok", UploadCallback(func(info req.UploadInfo) {
+	_, err := Post[any, string](t.Context(), c, srv.URL, "ok", UploadCallback(func(info req.UploadInfo) {
 		called = true
 	}))
 	if err != nil {
@@ -422,7 +422,7 @@ func TestUploadCallbackWithIntervalFinal(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, nil,
+	_, err := Post[any, string](t.Context(), c, srv.URL, nil,
 		FileBytes("file", "report.bin", []byte("payload")).UploadCallbackWithInterval(func(info req.UploadInfo) {
 			last = info
 		}, 5*time.Millisecond),
@@ -468,7 +468,7 @@ func TestUploadCallbackWithIntervalNoFile(t *testing.T) {
 	defer srv.Close()
 	c := New()
 
-	_, err := Post[any, string](c, srv.URL, "ok", UploadCallbackWithInterval(func(info req.UploadInfo) {
+	_, err := Post[any, string](t.Context(), c, srv.URL, "ok", UploadCallbackWithInterval(func(info req.UploadInfo) {
 		called = true
 	}, 10*time.Millisecond))
 	if err != nil {
@@ -523,7 +523,7 @@ func TestUploadProgress(t *testing.T) {
 	}
 	os.Stdout = w
 
-	_, err = Post[any, string](c, srv.URL, nil,
+	_, err = Post[any, string](t.Context(), c, srv.URL, nil,
 		FileBytes("file", "report.bin", bytes.Repeat([]byte("x"), 1024)).UploadProgress(),
 	)
 	_ = w.Close()

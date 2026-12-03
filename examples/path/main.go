@@ -3,7 +3,10 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import (
+	"context"
+	"github.com/goforj/httpclient"
+)
 
 func main() {
 	// Path sets a path parameter by name.
@@ -14,7 +17,7 @@ func main() {
 	}
 
 	c := httpclient.New()
-	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/anything/{id}", httpclient.Path("id", 42))
+	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/anything/{id}", httpclient.Path("id", 42))
 	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   url => "https://httpbin.org/anything/42" #string

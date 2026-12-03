@@ -9,7 +9,7 @@ import "github.com/imroc/req/v3"
 // Example: download to file
 //
 //	c := httpclient.New()
-//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/bytes/1024", httpclient.OutputFile("/tmp/file.bin"))
+//	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/bytes/1024", httpclient.OutputFile("/tmp/file.bin"))
 //	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func OutputFile(path string) OptionBuilder {

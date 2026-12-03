@@ -16,7 +16,7 @@ func TestAuthHeaders(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, Auth("Token", "abc123"))
+	_, err := Get[string](t.Context(), c, srv.URL, Auth("Token", "abc123"))
 	if err != nil {
 		t.Fatalf("auth request failed: %v", err)
 	}
@@ -34,11 +34,11 @@ func TestBearerAndBasic(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := Get[string](c, srv.URL, Bearer("token"))
+	_, err := Get[string](t.Context(), c, srv.URL, Bearer("token"))
 	if err != nil {
 		t.Fatalf("bearer request failed: %v", err)
 	}
-	_, err = Get[string](c, srv.URL, Basic("user", "pass"))
+	_, err = Get[string](t.Context(), c, srv.URL, Basic("user", "pass"))
 	if err != nil {
 		t.Fatalf("basic request failed: %v", err)
 	}
