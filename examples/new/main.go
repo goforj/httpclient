@@ -6,7 +6,7 @@ package main
 import (
 	"bytes"
 	"fmt"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 	"net/http"
 	"time"
@@ -17,7 +17,7 @@ func main() {
 
 	// Example: configure all client options
 	var buf bytes.Buffer
-	_ = httpx.New(httpx.
+	_ = httpclient.New(httpclient.
 		BaseURL("https://httpbin.org").
 		Timeout(5*time.Second).
 		Header("X-Trace", "1").

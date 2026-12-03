@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// JSON forces JSON encoding for the request body (even when inference might choose differently).
@@ -13,9 +13,9 @@ func main() {
 		Name string `json:"name"`
 	}
 
-	c := httpx.New()
-	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.JSON(Payload{Name: "Ana"}))
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New()
+	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.JSON(Payload{Name: "Ana"}))
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   json => #map[string]interface {} {
 	//     name => "Ana" #string

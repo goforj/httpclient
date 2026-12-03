@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 )
 
@@ -12,8 +12,8 @@ func main() {
 	// Redirect sets the redirect policy for the client.
 
 	// Example: disable redirects
-	c := httpx.New(httpx.Redirect(req.NoRedirectPolicy()))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/redirect/1")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New(httpclient.Redirect(req.NoRedirectPolicy()))
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/redirect/1")
+	httpclient.Dump(res) // dumps map[string]any
 	// map[string]interface {}(nil)
 }

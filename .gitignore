@@ -3,5 +3,5 @@
 !/README.md
 cover.out
 coverage.out
-httpx.dump
+httpclient.dump
 .DS_Store

@@ -19,6 +19,8 @@ import (
 )
 
 const (
+	quickStart     = "<!-- quick-start:embed:start -->"
+	quickEnd       = "<!-- quick-start:embed:end -->"
 	apiStart       = "<!-- api:embed:start -->"
 	apiEnd         = "<!-- api:embed:end -->"
 	testCountStart = "<!-- test-count:embed:start -->"
@@ -57,7 +59,18 @@ func run() error {
 		return err
 	}
 
-	out, err := replaceAPISection(string(data), api)
+	quickExample, err := os.ReadFile(filepath.Join(root, "examples", "quick-start", "main.go"))
+	if err != nil {
+		return err
+	}
+
+	quickBlock := "```go\n" + strings.TrimSpace(string(quickExample)) + "\n```"
+	out, err := replaceSection(string(data), quickStart, quickEnd, quickBlock)
+	if err != nil {
+		return err
+	}
+
+	out, err = replaceSection(out, apiStart, apiEnd, api)
 	if err != nil {
 		return err
 	}
@@ -451,18 +464,19 @@ func renderAPI(funcs []*FuncDoc) string {
 // ------------------------------------------------------------
 //
 
-func replaceAPISection(readme, api string) (string, error) {
-	start := strings.Index(readme, apiStart)
-	end := strings.Index(readme, apiEnd)
+// replaceSection updates a generated block while preserving the surrounding README.
+func replaceSection(readme, startMarker, endMarker, content string) (string, error) {
+	start := strings.Index(readme, startMarker)
+	end := strings.Index(readme, endMarker)
 
 	if start == -1 || end == -1 || end < start {
-		return "", fmt.Errorf("API anchors not found or malformed")
+		return "", fmt.Errorf("README anchors missing or malformed for %s", startMarker)
 	}
 
 	var out bytes.Buffer
-	out.WriteString(readme[:start+len(apiStart)])
+	out.WriteString(readme[:start+len(startMarker)])
 	out.WriteString("\n\n")
-	out.WriteString(api)
+	out.WriteString(content)
 	out.WriteString("\n")
 	out.WriteString(readme[end:])
 

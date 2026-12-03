@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 )
 
 const defaultTimeout = 10 * time.Second
-const defaultUserAgent = "httpx (https://github.com/goforj/httpx)"
+const defaultUserAgent = "httpclient (https://github.com/goforj/httpclient)"
 
 var (
 	defaultClient *Client
@@ -31,7 +31,7 @@ type Client struct {
 // Example: configure all client options
 //
 //	var buf bytes.Buffer
-//	_ = httpx.New(httpx.
+//	_ = httpclient.New(httpclient.
 //		BaseURL("https://httpbin.org").
 //		Timeout(5*time.Second).
 //		Header("X-Trace", "1").
@@ -118,16 +118,16 @@ func (c *Client) clone() *Client {
 //		URL string `json:"url"`
 //	}
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[GetResponse](c, "https://httpbin.org/get")
-//	httpx.Dump(res)
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[GetResponse](c, "https://httpbin.org/get")
+//	httpclient.Dump(res)
 //	// #GetResponse {
 //	//   URL => "https://httpbin.org/get" #string
 //	// }
 //
 // Example: bind to a string body
 //
-//	resString, _ := httpx.Get[string](c, "https://httpbin.org/uuid")
+//	resString, _ := httpclient.Get[string](c, "https://httpbin.org/uuid")
 //	println(resString) // dumps string
 //	// {
 //	//   "uuid": "becbda6d-9950-4966-ae23-0369617ba065"
@@ -150,12 +150,12 @@ func Get[T any](client *Client, url string, opts ...Option) (T, error) {
 //		JSON CreateUser `json:"json"`
 //	}
 //
-//	c := httpx.New()
-//	res, err := httpx.Post[CreateUser, CreateUserResponse](c, "https://httpbin.org/post", CreateUser{Name: "Ana"})
+//	c := httpclient.New()
+//	res, err := httpclient.Post[CreateUser, CreateUserResponse](c, "https://httpbin.org/post", CreateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps CreateUserResponse
+//	httpclient.Dump(res) // dumps CreateUserResponse
 //	// #CreateUserResponse {
 //	//   JSON => #CreateUser {
 //	//     Name => "Ana" #string
@@ -179,12 +179,12 @@ func Post[In any, Out any](client *Client, url string, body In, opts ...Option) 
 //		JSON UpdateUser `json:"json"`
 //	}
 //
-//	c := httpx.New()
-//	res, err := httpx.Put[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
+//	c := httpclient.New()
+//	res, err := httpclient.Put[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps UpdateUserResponse
+//	httpclient.Dump(res) // dumps UpdateUserResponse
 //	// #UpdateUserResponse {
 //	//   JSON => #UpdateUser {
 //	//     Name => "Ana" #string
@@ -208,12 +208,12 @@ func Put[In any, Out any](client *Client, url string, body In, opts ...Option) (
 //		JSON UpdateUser `json:"json"`
 //	}
 //
-//	c := httpx.New()
-//	res, err := httpx.Patch[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
+//	c := httpclient.New()
+//	res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps UpdateUserResponse
+//	httpclient.Dump(res) // dumps UpdateUserResponse
 //	// #UpdateUserResponse {
 //	//   JSON => #UpdateUser {
 //	//     Name => "Ana" #string
@@ -234,12 +234,12 @@ func Patch[In any, Out any](client *Client, url string, body In, opts ...Option)
 //		URL string `json:"url"`
 //	}
 //
-//	c := httpx.New()
-//	res, err := httpx.Delete[DeleteResponse](c, "https://httpbin.org/delete")
+//	c := httpclient.New()
+//	res, err := httpclient.Delete[DeleteResponse](c, "https://httpbin.org/delete")
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps DeleteResponse
+//	httpclient.Dump(res) // dumps DeleteResponse
 //	// #DeleteResponse {
 //	//   URL => "https://httpbin.org/delete" #string
 //	// }
@@ -254,8 +254,8 @@ func Delete[T any](client *Client, url string, opts ...Option) (T, error) {
 //
 // Example: HEAD request
 //
-//	c := httpx.New()
-//	_, err := httpx.Head[string](c, "https://httpbin.org/get")
+//	c := httpclient.New()
+//	_, err := httpclient.Head[string](c, "https://httpbin.org/get")
 //	if err != nil {
 //		return
 //	}
@@ -270,8 +270,8 @@ func Head[T any](client *Client, url string, opts ...Option) (T, error) {
 //
 // Example: OPTIONS request
 //
-//	c := httpx.New()
-//	_, err := httpx.Options[string](c, "https://httpbin.org/get")
+//	c := httpclient.New()
+//	_, err := httpclient.Options[string](c, "https://httpbin.org/get")
 //	if err != nil {
 //		return
 //	}
@@ -291,12 +291,12 @@ func Options[T any](client *Client, url string, opts ...Option) (T, error) {
 //	}
 //
 //	ctx := context.Background()
-//	c := httpx.New()
-//	res, err := httpx.GetCtx[GetResponse](c, ctx, "https://httpbin.org/get")
+//	c := httpclient.New()
+//	res, err := httpclient.GetCtx[GetResponse](c, ctx, "https://httpbin.org/get")
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps GetResponse
+//	httpclient.Dump(res) // dumps GetResponse
 //	// #GetResponse {
 //	//   URL => "https://httpbin.org/get" #string
 //	// }
@@ -319,12 +319,12 @@ func GetCtx[T any](client *Client, ctx context.Context, url string, opts ...Opti
 //	}
 //
 //	ctx := context.Background()
-//	c := httpx.New()
-//	res, err := httpx.PostCtx[CreateUser, CreateUserResponse](c, ctx, "https://httpbin.org/post", CreateUser{Name: "Ana"})
+//	c := httpclient.New()
+//	res, err := httpclient.PostCtx[CreateUser, CreateUserResponse](c, ctx, "https://httpbin.org/post", CreateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps CreateUserResponse
+//	httpclient.Dump(res) // dumps CreateUserResponse
 //	// #CreateUserResponse {
 //	//   JSON => #CreateUser {
 //	//     Name => "Ana" #string
@@ -349,12 +349,12 @@ func PostCtx[In any, Out any](client *Client, ctx context.Context, url string, b
 //	}
 //
 //	ctx := context.Background()
-//	c := httpx.New()
-//	res, err := httpx.PutCtx[UpdateUser, UpdateUserResponse](c, ctx, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
+//	c := httpclient.New()
+//	res, err := httpclient.PutCtx[UpdateUser, UpdateUserResponse](c, ctx, "https://httpbin.org/put", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps UpdateUserResponse
+//	httpclient.Dump(res) // dumps UpdateUserResponse
 //	// #UpdateUserResponse {
 //	//   JSON => #UpdateUser {
 //	//     Name => "Ana" #string
@@ -379,12 +379,12 @@ func PutCtx[In any, Out any](client *Client, ctx context.Context, url string, bo
 //	}
 //
 //	ctx := context.Background()
-//	c := httpx.New()
-//	res, err := httpx.PatchCtx[UpdateUser, UpdateUserResponse](c, ctx, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
+//	c := httpclient.New()
+//	res, err := httpclient.PatchCtx[UpdateUser, UpdateUserResponse](c, ctx, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps UpdateUserResponse
+//	httpclient.Dump(res) // dumps UpdateUserResponse
 //	// #UpdateUserResponse {
 //	//   JSON => #UpdateUser {
 //	//     Name => "Ana" #string
@@ -406,12 +406,12 @@ func PatchCtx[In any, Out any](client *Client, ctx context.Context, url string, 
 //	}
 //
 //	ctx := context.Background()
-//	c := httpx.New()
-//	res, err := httpx.DeleteCtx[DeleteResponse](c, ctx, "https://httpbin.org/delete")
+//	c := httpclient.New()
+//	res, err := httpclient.DeleteCtx[DeleteResponse](c, ctx, "https://httpbin.org/delete")
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps DeleteResponse
+//	httpclient.Dump(res) // dumps DeleteResponse
 //	// #DeleteResponse {
 //	//   URL => "https://httpbin.org/delete" #string
 //	// }
@@ -427,8 +427,8 @@ func DeleteCtx[T any](client *Client, ctx context.Context, url string, opts ...O
 // Example: context-aware HEAD
 //
 //	ctx := context.Background()
-//	c := httpx.New()
-//	_, err := httpx.HeadCtx[string](c, ctx, "https://httpbin.org/get")
+//	c := httpclient.New()
+//	_, err := httpclient.HeadCtx[string](c, ctx, "https://httpbin.org/get")
 //	if err != nil {
 //		return
 //	}
@@ -444,8 +444,8 @@ func HeadCtx[T any](client *Client, ctx context.Context, url string, opts ...Opt
 // Example: context-aware OPTIONS
 //
 //	ctx := context.Background()
-//	c := httpx.New()
-//	_, err := httpx.OptionsCtx[string](c, ctx, "https://httpbin.org/get")
+//	c := httpclient.New()
+//	_, err := httpclient.OptionsCtx[string](c, ctx, "https://httpbin.org/get")
 //	if err != nil {
 //		return
 //	}
@@ -464,11 +464,11 @@ func OptionsCtx[T any](client *Client, ctx context.Context, url string, opts ...
 //	r.SetURL("https://httpbin.org/headers")
 //	r.Method = http.MethodGet
 //
-//	res, rawResp, err := httpx.Do[map[string]any](r)
+//	res, rawResp, err := httpclient.Do[map[string]any](r)
 //	if err != nil {
 //		return
 //	}
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     X-Trace => "1" #string
@@ -479,7 +479,7 @@ func Do[T any](r *req.Request) (T, *req.Response, error) {
 	var out T
 
 	if r == nil {
-		return out, nil, fmt.Errorf("httpx: nil request")
+		return out, nil, fmt.Errorf("httpclient: nil request")
 	}
 	rawKind := rawKindOf[T]()
 	if rawKind == rawNone {
@@ -593,6 +593,6 @@ func send(r *req.Request, method, url string) (*req.Response, error) {
 	case methodOptions:
 		return r.Options(url)
 	default:
-		return nil, fmt.Errorf("httpx: unsupported method %s", method)
+		return nil, fmt.Errorf("httpclient: unsupported method %s", method)
 	}
 }

@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"bytes"
@@ -17,9 +17,9 @@ import (
 // Applies to individual requests only.
 // Example: upload a file
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.File("file", "/tmp/report.txt"))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.File("file", "/tmp/report.txt"))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "hello" #string
@@ -41,12 +41,12 @@ func (b OptionBuilder) File(paramName, filePath string) OptionBuilder {
 // Applies to individual requests only.
 // Example: upload multiple files
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.Files(map[string]string{
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Files(map[string]string{
 //		"fileA": "/tmp/a.txt",
 //		"fileB": "/tmp/b.txt",
 //	}))
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     fileA => "hello" #string
@@ -69,9 +69,9 @@ func (b OptionBuilder) Files(files map[string]string) OptionBuilder {
 // Applies to individual requests only.
 // Example: upload bytes as a file
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.FileBytes("file", "report.txt", []byte("hello")))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.FileBytes("file", "report.txt", []byte("hello")))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "hello" #string
@@ -100,9 +100,9 @@ func (b OptionBuilder) FileBytes(paramName, filename string, content []byte) Opt
 // Applies to individual requests only.
 // Example: upload from reader
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.FileReader("file", "report.txt", strings.NewReader("hello")))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.FileReader("file", "report.txt", strings.NewReader("hello")))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "hello" #string
@@ -153,10 +153,10 @@ func (b OptionBuilder) FileReader(paramName, filename string, reader io.Reader) 
 // Applies to individual requests only.
 // Example: track upload progress
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
-//		httpx.File("file", "/tmp/report.bin"),
-//		httpx.UploadCallback(func(info req.UploadInfo) {
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
+//		httpclient.File("file", "/tmp/report.bin"),
+//		httpclient.UploadCallback(func(info req.UploadInfo) {
 //			percent := float64(info.UploadedSize) / float64(info.FileSize) * 100
 //			fmt.Printf("\rprogress: %.1f%%", percent)
 //			if info.FileSize > 0 && info.UploadedSize >= info.FileSize {
@@ -164,7 +164,7 @@ func (b OptionBuilder) FileReader(paramName, filename string, reader io.Reader) 
 //			}
 //		}),
 //	)
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "<file>" #string
@@ -222,10 +222,10 @@ func (b OptionBuilder) UploadCallback(callback req.UploadCallback) OptionBuilder
 // Applies to individual requests only.
 // Example: throttle upload progress updates
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
-//		httpx.File("file", "/tmp/report.bin"),
-//		httpx.UploadCallbackWithInterval(func(info req.UploadInfo) {
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
+//		httpclient.File("file", "/tmp/report.bin"),
+//		httpclient.UploadCallbackWithInterval(func(info req.UploadInfo) {
 //			percent := float64(info.UploadedSize) / float64(info.FileSize) * 100
 //			fmt.Printf("\rprogress: %.1f%% (%.0f bytes)", percent, float64(info.UploadedSize))
 //			if info.FileSize > 0 && info.UploadedSize >= info.FileSize {
@@ -233,7 +233,7 @@ func (b OptionBuilder) UploadCallback(callback req.UploadCallback) OptionBuilder
 //			}
 //		}, 200*time.Millisecond),
 //	)
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "<file>" #string
@@ -291,12 +291,12 @@ func (b OptionBuilder) UploadCallbackWithInterval(callback req.UploadCallback, m
 //
 // Example: upload with automatic progress
 //
-//	c := httpx.New()
-//	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
-//		httpx.File("file", "/tmp/report.bin"),
-//		httpx.UploadProgress(),
+//	c := httpclient.New()
+//	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil,
+//		httpclient.File("file", "/tmp/report.bin"),
+//		httpclient.UploadProgress(),
 //	)
-//	httpx.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   files => #map[string]interface {} {
 //	//     file => "<file>" #string

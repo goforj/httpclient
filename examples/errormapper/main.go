@@ -5,7 +5,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
 )
 
@@ -13,10 +13,10 @@ func main() {
 	// ErrorMapper sets a custom error mapper for non-2xx responses.
 
 	// Example: map error responses
-	c := httpx.New(httpx.ErrorMapper(func(resp *req.Response) error {
+	c := httpclient.New(httpclient.ErrorMapper(func(resp *req.Response) error {
 		return fmt.Errorf("status %d", resp.StatusCode)
 	}))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/status/500")
-	httpx.Dump(res) // dumps map[string]any
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/status/500")
+	httpclient.Dump(res) // dumps map[string]any
 	// map[string]interface {}(nil)
 }

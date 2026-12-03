@@ -3,16 +3,16 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Basic sets HTTP basic authentication headers.
 
 	// Example: basic auth
 	// Apply to all requests
-	c := httpx.New(httpx.Basic("user", "pass"))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/headers")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New(httpclient.Basic("user", "pass"))
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
 	//     Authorization => "Basic dXNlcjpwYXNz" #string
@@ -20,8 +20,8 @@ func main() {
 	// }
 
 	// Apply to a single request
-	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/headers", httpx.Basic("user", "pass"))
-	httpx.Dump(res) // dumps map[string]any
+	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/headers", httpclient.Basic("user", "pass"))
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
 	//     Authorization => "Basic dXNlcjpwYXNz" #string

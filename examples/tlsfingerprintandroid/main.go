@@ -3,11 +3,11 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// TLSFingerprintAndroid applies the Android TLS fingerprint preset.
 
 	// Example: apply Android TLS fingerprint
-	_ = httpx.New(httpx.TLSFingerprintAndroid())
+	_ = httpclient.New(httpclient.TLSFingerprintAndroid())
 }

@@ -6,7 +6,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -14,7 +14,7 @@ func main() {
 
 	// Example: client context-aware HEAD
 	ctx := context.Background()
-	c := httpx.New()
+	c := httpclient.New()
 	_, err := c.HeadCtx[[]byte](ctx, "https://httpbin.org/get")
 	fmt.Println(err == nil)
 	// true

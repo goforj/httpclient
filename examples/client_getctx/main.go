@@ -6,7 +6,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -17,7 +17,7 @@ func main() {
 		URL string `json:"url"`
 	}
 	ctx := context.Background()
-	c := httpx.New()
+	c := httpclient.New()
 	res, err := c.GetCtx[GetResponse](ctx, "https://httpbin.org/get")
 	fmt.Println(err == nil, res.URL)
 	// true https://httpbin.org/get

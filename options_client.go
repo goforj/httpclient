@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"net/http"
@@ -13,9 +13,9 @@ import (
 // Applies to client configuration only.
 // Example: client base URL
 //
-//	c := httpx.New(httpx.BaseURL("https://httpbin.org"))
-//	res, _ := httpx.Get[map[string]any](c, "/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.BaseURL("https://httpbin.org"))
+//	res, _ := httpclient.Get[map[string]any](c, "/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -35,9 +35,9 @@ func (b OptionBuilder) BaseURL(url string) OptionBuilder {
 // Applies to client configuration only.
 // Example: wrap transport
 //
-//	c := httpx.New(httpx.Transport(http.RoundTripper(http.DefaultTransport)))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.Transport(http.RoundTripper(http.DefaultTransport)))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -62,12 +62,12 @@ func (b OptionBuilder) Transport(rt http.RoundTripper) OptionBuilder {
 // Applies only to the client configuration.
 // Example: add request middleware
 //
-//	c := httpx.New(httpx.Middleware(func(_ *req.Client, r *req.Request) error {
+//	c := httpclient.New(httpclient.Middleware(func(_ *req.Client, r *req.Request) error {
 //		r.SetHeader("X-Trace", "1")
 //		return nil
 //	}))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/headers")
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/headers")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     X-Trace => "1" #string
@@ -91,11 +91,11 @@ func (b OptionBuilder) Middleware(mw ...req.RequestMiddleware) OptionBuilder {
 // Applies only to the client configuration.
 // Example: map error responses
 //
-//	c := httpx.New(httpx.ErrorMapper(func(resp *req.Response) error {
+//	c := httpclient.New(httpclient.ErrorMapper(func(resp *req.Response) error {
 //		return fmt.Errorf("status %d", resp.StatusCode)
 //	}))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/status/500")
-//	httpx.Dump(res) // dumps map[string]any
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/status/500")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func ErrorMapper(fn ErrorMapperFunc) OptionBuilder {
 	return OptionBuilder{}.ErrorMapper(fn)
@@ -113,9 +113,9 @@ func (b OptionBuilder) ErrorMapper(fn ErrorMapperFunc) OptionBuilder {
 // Applies to client configuration only.
 // Example: set proxy URL
 //
-//	c := httpx.New(httpx.Proxy("http://localhost:8080"))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/get")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.Proxy("http://localhost:8080"))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/get")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func Proxy(proxyURL string) OptionBuilder {
 	return OptionBuilder{}.Proxy(proxyURL)
@@ -136,9 +136,9 @@ func (b OptionBuilder) Proxy(proxyURL string) OptionBuilder {
 // Applies to client configuration only.
 // Example: set proxy function
 //
-//	c := httpx.New(httpx.ProxyFunc(http.ProxyFromEnvironment))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -166,9 +166,9 @@ func (b OptionBuilder) ProxyFunc(fn func(*http.Request) (*url.URL, error)) Optio
 //	jar.SetCookies(u, []*http.Cookie{
 //		{Name: "session", Value: "abc123"},
 //	})
-//	c := httpx.New(httpx.CookieJar(jar))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/cookies")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.CookieJar(jar))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/cookies")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   cookies => #map[string]interface {} {
 //	//     session => "abc123" #string
@@ -190,9 +190,9 @@ func (b OptionBuilder) CookieJar(jar http.CookieJar) OptionBuilder {
 // Applies to client configuration only.
 // Example: disable redirects
 //
-//	c := httpx.New(httpx.Redirect(req.NoRedirectPolicy()))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/redirect/1")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.Redirect(req.NoRedirectPolicy()))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/redirect/1")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// map[string]interface {}(nil)
 func Redirect(policies ...req.RedirectPolicy) OptionBuilder {
 	return OptionBuilder{}.Redirect(policies...)

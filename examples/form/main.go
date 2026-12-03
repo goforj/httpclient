@@ -3,17 +3,17 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Form sets form data for the request.
 
 	// Example: submit a form
-	c := httpx.New()
-	res, _ := httpx.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpx.Form(map[string]string{
+	c := httpclient.New()
+	res, _ := httpclient.Post[any, map[string]any](c, "https://httpbin.org/post", nil, httpclient.Form(map[string]string{
 		"name": "alice",
 	}))
-	httpx.Dump(res) // dumps map[string]any
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   form => #map[string]interface {} {
 	//     name => "alice" #string

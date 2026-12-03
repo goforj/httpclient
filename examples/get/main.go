@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Get issues a GET request using the provided client.
@@ -14,15 +14,15 @@ func main() {
 		URL string `json:"url"`
 	}
 
-	c := httpx.New()
-	res, _ := httpx.Get[GetResponse](c, "https://httpbin.org/get")
-	httpx.Dump(res)
+	c := httpclient.New()
+	res, _ := httpclient.Get[GetResponse](c, "https://httpbin.org/get")
+	httpclient.Dump(res)
 	// #GetResponse {
 	//   URL => "https://httpbin.org/get" #string
 	// }
 
 	// Example: bind to a string body
-	resString, _ := httpx.Get[string](c, "https://httpbin.org/uuid")
+	resString, _ := httpclient.Get[string](c, "https://httpbin.org/uuid")
 	println(resString) // dumps string
 	// {
 	//   "uuid": "becbda6d-9950-4966-ae23-0369617ba065"

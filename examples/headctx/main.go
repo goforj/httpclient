@@ -5,7 +5,7 @@ package main
 
 import (
 	"context"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -14,8 +14,8 @@ func main() {
 
 	// Example: context-aware HEAD
 	ctx := context.Background()
-	c := httpx.New()
-	_, err := httpx.HeadCtx[string](c, ctx, "https://httpbin.org/get")
+	c := httpclient.New()
+	_, err := httpclient.HeadCtx[string](c, ctx, "https://httpbin.org/get")
 	if err != nil {
 		return
 	}

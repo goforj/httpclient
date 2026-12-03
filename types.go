@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import "github.com/imroc/req/v3"
 
@@ -47,7 +47,7 @@ func bothOption(clientFn func(*Client), requestFn func(*req.Request)) Option {
 //
 // Example: chain options
 //
-//	opt := httpx.Header("X-Trace", "1").Query("q", "go")
+//	opt := httpclient.Header("X-Trace", "1").Query("q", "go")
 //	_ = opt
 type OptionBuilder struct {
 	ops []Option

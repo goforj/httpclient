@@ -3,11 +3,11 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// TLSFingerprint applies a TLS fingerprint preset.
 
 	// Example: apply a TLS fingerprint preset
-	_ = httpx.New(httpx.TLSFingerprint(httpx.TLSFingerprintChromeKind))
+	_ = httpclient.New(httpclient.TLSFingerprint(httpclient.TLSFingerprintChromeKind))
 }

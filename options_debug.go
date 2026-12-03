@@ -1,4 +1,4 @@
-package httpx
+package httpclient
 
 import (
 	"io"
@@ -12,9 +12,9 @@ import (
 // Applies to individual requests only.
 // Example: dump a single request
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.EnableDump())
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.EnableDump())
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -35,9 +35,9 @@ func (b OptionBuilder) EnableDump() OptionBuilder {
 // Example: dump to a buffer
 //
 //	var buf bytes.Buffer
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.DumpTo(&buf))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.DumpTo(&buf))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -57,9 +57,9 @@ func (b OptionBuilder) DumpTo(output io.Writer) OptionBuilder {
 // Applies to individual requests only.
 // Example: dump to a file
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.DumpToFile("httpx.dump"))
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.DumpToFile("httpclient.dump"))
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -79,9 +79,9 @@ func (b OptionBuilder) DumpToFile(filename string) OptionBuilder {
 // Applies to the client configuration only.
 // Example: dump every request and response
 //
-//	c := httpx.New(httpx.DumpAll())
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.DumpAll())
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -101,9 +101,9 @@ func (b OptionBuilder) DumpAll() OptionBuilder {
 // Applies to the client configuration only.
 // Example: dump each request as it is sent
 //
-//	c := httpx.New(httpx.DumpEachRequest())
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.DumpEachRequest())
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -124,9 +124,9 @@ func (b OptionBuilder) DumpEachRequest() OptionBuilder {
 // Example: dump each request to a buffer
 //
 //	var buf bytes.Buffer
-//	c := httpx.New(httpx.DumpEachRequestTo(&buf))
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.DumpEachRequestTo(&buf))
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -157,9 +157,9 @@ func (b OptionBuilder) DumpEachRequestTo(output io.Writer) OptionBuilder {
 // Applies to individual requests only.
 // Example: trace a single request
 //
-//	c := httpx.New()
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.Trace())
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New()
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.Trace())
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }
@@ -179,9 +179,9 @@ func (b OptionBuilder) Trace() OptionBuilder {
 // Applies to the client configuration only.
 // Example: trace all requests
 //
-//	c := httpx.New(httpx.TraceAll())
-//	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-//	httpx.Dump(res) // dumps map[string]any
+//	c := httpclient.New(httpclient.TraceAll())
+//	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+//	httpclient.Dump(res) // dumps map[string]any
 //	// #map[string]interface {} {
 //	//   uuid => "<uuid>" #string
 //	// }

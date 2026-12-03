@@ -5,7 +5,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 )
 
 func main() {
@@ -19,7 +19,7 @@ func main() {
 		JSON UpdateUser `json:"json"`
 	}
 
-	c := httpx.New()
+	c := httpclient.New()
 	res, err := c.Patch[UpdateUserResponse]("https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 	if err != nil {
 		return

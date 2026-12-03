@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Delete issues a DELETE request using the provided client.
@@ -14,12 +14,12 @@ func main() {
 		URL string `json:"url"`
 	}
 
-	c := httpx.New()
-	res, err := httpx.Delete[DeleteResponse](c, "https://httpbin.org/delete")
+	c := httpclient.New()
+	res, err := httpclient.Delete[DeleteResponse](c, "https://httpbin.org/delete")
 	if err != nil {
 		return
 	}
-	httpx.Dump(res) // dumps DeleteResponse
+	httpclient.Dump(res) // dumps DeleteResponse
 	// #DeleteResponse {
 	//   URL => "https://httpbin.org/delete" #string
 	// }

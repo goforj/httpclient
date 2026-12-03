@@ -3,18 +3,18 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Queries sets query parameters from a map.
 
 	// Example: add query params
-	c := httpx.New()
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/get", httpx.Queries(map[string]string{
+	c := httpclient.New()
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/get", httpclient.Queries(map[string]string{
 		"q":  "search",
 		"ok": "1",
 	}))
-	httpx.Dump(res) // dumps map[string]any
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   args => #map[string]interface {} {
 	//     ok => "1" #string

@@ -1,0 +1,4 @@
+Source: docs/images/logo-client.png at 74cf9b6b855ff1e0624d1feeaace24195b7f625e.
+Tool: Codex built-in ImageGen, transparent-background edit.
+
+Edit the supplied existing GoForj HTTP client sticker logo. Preserve the blue Go gopher, its exact pose, the two orange GET and blue 200 tiles, both arrows, the navy two-drawer server, the original colors and arrangement, and the heavy navy and white sticker outlines. Replace only the lower 'httpx' wordmark with the exact lowercase text 'httpclient' (10 letters, no spaces). Match the existing friendly rounded, bold white letterforms and heavy dark navy outline with white outer sticker border. Size the new lettering to sit comfortably under the existing illustration, readable at 250 px wide. Preserve the entire silhouette with clear margin on all four sides. Real transparent background outside the sticker and in negative space, no checkerboard pattern, no stray matte or white artifacts. No new words or props.

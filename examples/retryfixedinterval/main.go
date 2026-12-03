@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/httpx/v2"
+	"github.com/goforj/httpclient"
 	"time"
 )
 
@@ -14,16 +14,16 @@ func main() {
 
 	// Example: retry interval
 	// Apply to all requests
-	c := httpx.New(httpx.RetryFixedInterval(200 * time.Millisecond))
-	res, _ := httpx.Get[map[string]any](c, "https://httpbin.org/uuid")
-	httpx.Dump(res) // dumps map[string]any
+	c := httpclient.New(httpclient.RetryFixedInterval(200 * time.Millisecond))
+	res, _ := httpclient.Get[map[string]any](c, "https://httpbin.org/uuid")
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }
 
 	// Apply to a single request
-	res, _ = httpx.Get[map[string]any](c, "https://httpbin.org/uuid", httpx.RetryFixedInterval(200*time.Millisecond))
-	httpx.Dump(res) // dumps map[string]any
+	res, _ = httpclient.Get[map[string]any](c, "https://httpbin.org/uuid", httpclient.RetryFixedInterval(200*time.Millisecond))
+	httpclient.Dump(res) // dumps map[string]any
 	// #map[string]interface {} {
 	//   uuid => "<uuid>" #string
 	// }

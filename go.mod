@@ -1,4 +1,4 @@
-module github.com/goforj/httpx/v2
+module github.com/goforj/httpclient
 
 go 1.27.0
 

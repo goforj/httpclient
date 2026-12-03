@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/httpx/v2"
+import "github.com/goforj/httpclient"
 
 func main() {
 	// Patch issues a PATCH request using the provided client.
@@ -17,12 +17,12 @@ func main() {
 		JSON UpdateUser `json:"json"`
 	}
 
-	c := httpx.New()
-	res, err := httpx.Patch[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
+	c := httpclient.New()
+	res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](c, "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 	if err != nil {
 		return
 	}
-	httpx.Dump(res) // dumps UpdateUserResponse
+	httpclient.Dump(res) // dumps UpdateUserResponse
 	// #UpdateUserResponse {
 	//   JSON => #UpdateUser {
 	//     Name => "Ana" #string
