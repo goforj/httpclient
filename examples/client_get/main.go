@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/goforj/httpclient"
+	"log"
 )
 
 func main() {
@@ -20,7 +21,7 @@ func main() {
 	c := httpclient.New()
 	res, err := c.Get[GetResponse](context.Background(), "https://httpbin.org/get")
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	httpclient.Dump(res)
 	// #main.GetResponse {
@@ -30,7 +31,7 @@ func main() {
 	// Example: read a string body using the same client
 	resString, err := c.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=")
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	fmt.Println(resString)
 	// hello

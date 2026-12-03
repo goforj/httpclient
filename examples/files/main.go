@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"github.com/goforj/httpclient"
+	"log"
 	"os"
 	"path/filepath"
 )
@@ -16,17 +17,20 @@ func main() {
 	// Example: upload multiple files
 	dir, err := os.MkdirTemp("", "httpclient-upload-")
 	if err != nil {
-		panic(err)
+		log.Print(err)
+		return
 	}
 	defer os.RemoveAll(dir)
 
 	first := filepath.Join(dir, "a.txt")
 	second := filepath.Join(dir, "b.txt")
 	if err := os.WriteFile(first, []byte("hello"), 0o600); err != nil {
-		panic(err)
+		log.Print(err)
+		return
 	}
 	if err := os.WriteFile(second, []byte("world"), 0o600); err != nil {
-		panic(err)
+		log.Print(err)
+		return
 	}
 
 	client := httpclient.New()
@@ -37,7 +41,8 @@ func main() {
 		}),
 	)
 	if err != nil {
-		panic(err)
+		log.Print(err)
+		return
 	}
 	httpclient.Dump(res["files"])
 	// #map[string]interface {} {

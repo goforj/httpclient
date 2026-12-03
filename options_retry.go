@@ -115,7 +115,7 @@ func (b OptionBuilder) RetryInterval(fn req.GetRetryIntervalFunc) OptionBuilder 
 //	)
 //	body, err := client.Get[string](context.Background(), "/orders/42")
 //	if err != nil {
-//		panic(err)
+//		log.Fatal(err)
 //	}
 //	fmt.Printf("%s after %d attempts\n", body, len(transport.Requests()))
 //	// shipped after 2 attempts

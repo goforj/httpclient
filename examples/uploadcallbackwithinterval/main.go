@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
+	"log"
 	"time"
 )
 
@@ -27,7 +28,7 @@ func main() {
 		}, 200*time.Millisecond),
 	)
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	httpclient.Dump(res["files"])
 	// #map[string]interface {} {

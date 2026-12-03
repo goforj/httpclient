@@ -419,6 +419,7 @@ func writeMain(base string, fd *FuncDoc, importPath string) error {
 		"strings.":        "strings",
 		"io.":             "io",
 		"os.":             "os",
+		"log.":            "log",
 		"http.":           "net/http",
 		"httptest.":       "net/http/httptest",
 		"context.":        "context",

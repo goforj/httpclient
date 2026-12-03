@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/goforj/httpclient"
+	"log"
 )
 
 func main() {
@@ -16,7 +17,7 @@ func main() {
 	c := httpclient.New()
 	body, err := c.Head[string](context.Background(), "https://httpbin.org/get")
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	fmt.Println(len(body))
 	// 0

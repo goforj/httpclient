@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"github.com/goforj/httpclient"
+	"log"
 )
 
 func main() {
@@ -17,7 +18,7 @@ func main() {
 		httpclient.FileBytes("file", "report.txt", []byte("hello")),
 	)
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	httpclient.Dump(res["files"])
 	// #map[string]interface {} {

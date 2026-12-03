@@ -30,7 +30,7 @@ type HTTPError struct {
 //	_, err := client.Get[string](context.Background(), "/orders/42")
 //	var httpErr *httpclient.HTTPError
 //	if !errors.As(err, &httpErr) {
-//		panic(fmt.Sprintf("expected an HTTP error, got %v", err))
+//		log.Fatalf("expected an HTTP error, got %v", err)
 //	}
 //	fmt.Println(httpErr.StatusCode)
 //	// 404

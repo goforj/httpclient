@@ -9,6 +9,7 @@ import (
 	"github.com/goforj/httpclient"
 	"github.com/goforj/httpclient/httpclienttest"
 	"github.com/imroc/req/v3"
+	"log"
 	"net/http"
 )
 
@@ -33,7 +34,7 @@ func main() {
 	)
 	body, err := client.Get[string](context.Background(), "/orders/42")
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	fmt.Printf("%s after %d attempts\n", body, len(transport.Requests()))
 	// shipped after 2 attempts

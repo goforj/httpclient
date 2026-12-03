@@ -19,13 +19,15 @@ import (
 //
 //	dir, err := os.MkdirTemp("", "httpclient-upload-")
 //	if err != nil {
-//		panic(err)
+//		log.Print(err)
+//		return
 //	}
 //	defer os.RemoveAll(dir)
 //
 //	path := filepath.Join(dir, "report.txt")
 //	if err := os.WriteFile(path, []byte("hello"), 0o600); err != nil {
-//		panic(err)
+//		log.Print(err)
+//		return
 //	}
 //
 //	client := httpclient.New()
@@ -33,7 +35,8 @@ import (
 //		httpclient.File("file", path),
 //	)
 //	if err != nil {
-//		panic(err)
+//		log.Print(err)
+//		return
 //	}
 //	httpclient.Dump(res["files"])
 //	// #map[string]interface {} {
@@ -57,17 +60,20 @@ func (b OptionBuilder) File(paramName, filePath string) OptionBuilder {
 //
 //	dir, err := os.MkdirTemp("", "httpclient-upload-")
 //	if err != nil {
-//		panic(err)
+//		log.Print(err)
+//		return
 //	}
 //	defer os.RemoveAll(dir)
 //
 //	first := filepath.Join(dir, "a.txt")
 //	second := filepath.Join(dir, "b.txt")
 //	if err := os.WriteFile(first, []byte("hello"), 0o600); err != nil {
-//		panic(err)
+//		log.Print(err)
+//		return
 //	}
 //	if err := os.WriteFile(second, []byte("world"), 0o600); err != nil {
-//		panic(err)
+//		log.Print(err)
+//		return
 //	}
 //
 //	client := httpclient.New()
@@ -78,7 +84,8 @@ func (b OptionBuilder) File(paramName, filePath string) OptionBuilder {
 //		}),
 //	)
 //	if err != nil {
-//		panic(err)
+//		log.Print(err)
+//		return
 //	}
 //	httpclient.Dump(res["files"])
 //	// #map[string]interface {} {
@@ -106,7 +113,7 @@ func (b OptionBuilder) Files(files map[string]string) OptionBuilder {
 //		httpclient.FileBytes("file", "report.txt", []byte("hello")),
 //	)
 //	if err != nil {
-//		panic(err)
+//		log.Fatal(err)
 //	}
 //	httpclient.Dump(res["files"])
 //	// #map[string]interface {} {
@@ -140,7 +147,7 @@ func (b OptionBuilder) FileBytes(paramName, filename string, content []byte) Opt
 //		httpclient.FileReader("file", "report.txt", strings.NewReader("hello")),
 //	)
 //	if err != nil {
-//		panic(err)
+//		log.Fatal(err)
 //	}
 //	httpclient.Dump(res["files"])
 //	// #map[string]interface {} {
@@ -203,7 +210,7 @@ func (b OptionBuilder) FileReader(paramName, filename string, reader io.Reader) 
 //		}),
 //	)
 //	if err != nil {
-//		panic(err)
+//		log.Fatal(err)
 //	}
 //	httpclient.Dump(res["files"])
 //	// #map[string]interface {} {
@@ -273,7 +280,7 @@ func (b OptionBuilder) UploadCallback(callback req.UploadCallback) OptionBuilder
 //		}, 200*time.Millisecond),
 //	)
 //	if err != nil {
-//		panic(err)
+//		log.Fatal(err)
 //	}
 //	httpclient.Dump(res["files"])
 //	// #map[string]interface {} {
@@ -337,7 +344,7 @@ func (b OptionBuilder) UploadCallbackWithInterval(callback req.UploadCallback, m
 //		httpclient.UploadProgress(),
 //	)
 //	if err != nil {
-//		panic(err)
+//		log.Fatal(err)
 //	}
 //	httpclient.Dump(res["files"])
 //	// #map[string]interface {} {

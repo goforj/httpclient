@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"github.com/goforj/httpclient"
+	"log"
 )
 
 func main() {
@@ -22,7 +23,7 @@ func main() {
 	c := httpclient.New()
 	res, err := c.Post[CreateUserResponse](context.Background(), "https://httpbin.org/post", CreateUser{Name: "Ana"})
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	httpclient.Dump(res)
 	// #main.CreateUserResponse {

@@ -604,7 +604,7 @@ client := httpclient.New(
 _, err := client.Get[string](context.Background(), "/orders/42")
 var httpErr *httpclient.HTTPError
 if !errors.As(err, &httpErr) {
-	panic(fmt.Sprintf("expected an HTTP error, got %v", err))
+	log.Fatalf("expected an HTTP error, got %v", err)
 }
 fmt.Println(httpErr.StatusCode)
 // 404
@@ -867,7 +867,7 @@ type DeleteResponse struct {
 c := httpclient.New()
 res, err := c.Delete[DeleteResponse](context.Background(), "https://httpbin.org/delete")
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res)
 // #main.DeleteResponse {
@@ -891,7 +891,7 @@ type GetResponse struct {
 c := httpclient.New()
 res, err := c.Get[GetResponse](context.Background(), "https://httpbin.org/get")
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res)
 // #main.GetResponse {
@@ -904,7 +904,7 @@ _Example: read a string body using the same client_
 ```go
 resString, err := c.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=")
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 fmt.Println(resString)
 // hello
@@ -920,7 +920,7 @@ Head issues a HEAD request. A successful HEAD response has an empty body.
 c := httpclient.New()
 body, err := c.Head[string](context.Background(), "https://httpbin.org/get")
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 fmt.Println(len(body))
 // 0
@@ -936,7 +936,7 @@ Options issues an OPTIONS request and decodes its response.
 c := httpclient.New()
 body, err := c.Options[string](context.Background(), "https://httpbin.org/get")
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 fmt.Println(len(body))
 // 0
@@ -959,7 +959,7 @@ type UpdateUserResponse struct {
 c := httpclient.New()
 res, err := c.Patch[UpdateUserResponse](context.Background(), "https://httpbin.org/patch", UpdateUser{Name: "Ana"})
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res)
 // #main.UpdateUserResponse {
@@ -986,7 +986,7 @@ type CreateUserResponse struct {
 c := httpclient.New()
 res, err := c.Post[CreateUserResponse](context.Background(), "https://httpbin.org/post", CreateUser{Name: "Ana"})
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res)
 // #main.CreateUserResponse {
@@ -1013,7 +1013,7 @@ type UpdateUserResponse struct {
 c := httpclient.New()
 res, err := c.Put[UpdateUserResponse](context.Background(), "https://httpbin.org/put", UpdateUser{Name: "Ana"})
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res)
 // #main.UpdateUserResponse {
@@ -1095,7 +1095,7 @@ client := httpclient.New(
 )
 body, err := client.Get[string](context.Background(), "/orders/42")
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 fmt.Printf("%s after %d attempts\n", body, len(transport.Requests()))
 // shipped after 2 attempts
@@ -1160,13 +1160,15 @@ File attaches a file from disk as multipart form data.
 ```go
 dir, err := os.MkdirTemp("", "httpclient-upload-")
 if err != nil {
-	panic(err)
+	log.Print(err)
+	return
 }
 defer os.RemoveAll(dir)
 
 path := filepath.Join(dir, "report.txt")
 if err := os.WriteFile(path, []byte("hello"), 0o600); err != nil {
-	panic(err)
+	log.Print(err)
+	return
 }
 
 client := httpclient.New()
@@ -1174,7 +1176,8 @@ res, err := client.Post[map[string]any](context.Background(), "https://httpbin.o
 	httpclient.File("file", path),
 )
 if err != nil {
-	panic(err)
+	log.Print(err)
+	return
 }
 httpclient.Dump(res["files"])
 // #map[string]interface {} {
@@ -1192,7 +1195,7 @@ res, err := client.Post[map[string]any](context.Background(), "https://httpbin.o
 	httpclient.FileBytes("file", "report.txt", []byte("hello")),
 )
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res["files"])
 // #map[string]interface {} {
@@ -1210,7 +1213,7 @@ res, err := client.Post[map[string]any](context.Background(), "https://httpbin.o
 	httpclient.FileReader("file", "report.txt", strings.NewReader("hello")),
 )
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res["files"])
 // #map[string]interface {} {
@@ -1225,17 +1228,20 @@ Files attaches multiple files from disk as multipart form data.
 ```go
 dir, err := os.MkdirTemp("", "httpclient-upload-")
 if err != nil {
-	panic(err)
+	log.Print(err)
+	return
 }
 defer os.RemoveAll(dir)
 
 first := filepath.Join(dir, "a.txt")
 second := filepath.Join(dir, "b.txt")
 if err := os.WriteFile(first, []byte("hello"), 0o600); err != nil {
-	panic(err)
+	log.Print(err)
+	return
 }
 if err := os.WriteFile(second, []byte("world"), 0o600); err != nil {
-	panic(err)
+	log.Print(err)
+	return
 }
 
 client := httpclient.New()
@@ -1246,7 +1252,8 @@ res, err := client.Post[map[string]any](context.Background(), "https://httpbin.o
 	}),
 )
 if err != nil {
-	panic(err)
+	log.Print(err)
+	return
 }
 httpclient.Dump(res["files"])
 // #map[string]interface {} {
@@ -1272,7 +1279,7 @@ res, err := client.Post[map[string]any](context.Background(), "https://httpbin.o
 	}),
 )
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res["files"])
 // #map[string]interface {} {
@@ -1297,7 +1304,7 @@ res, err := client.Post[map[string]any](context.Background(), "https://httpbin.o
 	}, 200*time.Millisecond),
 )
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res["files"])
 // #map[string]interface {} {
@@ -1316,7 +1323,7 @@ res, err := client.Post[map[string]any](context.Background(), "https://httpbin.o
 	httpclient.UploadProgress(),
 )
 if err != nil {
-	panic(err)
+	log.Fatal(err)
 }
 httpclient.Dump(res["files"])
 // #map[string]interface {} {

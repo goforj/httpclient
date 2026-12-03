@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"github.com/goforj/httpclient"
+	"log"
 )
 
 func main() {
@@ -18,7 +19,7 @@ func main() {
 		httpclient.UploadProgress(),
 	)
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	httpclient.Dump(res["files"])
 	// #map[string]interface {} {
