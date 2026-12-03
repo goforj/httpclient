@@ -18,6 +18,6 @@ func main() {
 		return fmt.Errorf("status %d", resp.StatusCode)
 	}))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/500")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 }

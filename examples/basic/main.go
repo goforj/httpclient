@@ -15,7 +15,7 @@ func main() {
 	// Apply to all requests
 	c := httpclient.New(httpclient.Basic("user", "pass"))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
 	//     Authorization => "Basic dXNlcjpwYXNz" #string
@@ -24,7 +24,7 @@ func main() {
 
 	// Apply to a single request
 	res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Basic("user", "pass"))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
 	//     Authorization => "Basic dXNlcjpwYXNz" #string

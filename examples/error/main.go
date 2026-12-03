@@ -18,7 +18,7 @@ func main() {
 
 	c := httpx.New()
 	res, err := httpx.Get[map[string]any](c, "https://httpbin.org/status/404")
-	httpx.Dump(res) // dumps map[string]any
+	httpx.Dump(res)
 	// map[string]interface {}(nil)
 	var httpErr *httpx.HTTPError
 	if errors.As(err, &httpErr) {

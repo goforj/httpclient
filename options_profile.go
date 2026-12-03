@@ -43,7 +43,7 @@ func (b OptionBuilder) AsChrome() OptionBuilder {
 //
 //	c := httpclient.New(httpclient.AsFirefox())
 //	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// #map[string]interface {} {
 //	//   headers => #map[string]interface {} {
 //	//     User-Agent => "<user-agent>" #string

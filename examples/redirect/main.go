@@ -15,6 +15,6 @@ func main() {
 	// Example: disable redirects
 	c := httpclient.New(httpclient.Redirect(req.NoRedirectPolicy()))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/redirect/1")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 }

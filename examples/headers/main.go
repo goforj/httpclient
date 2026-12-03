@@ -18,7 +18,7 @@ func main() {
 		"Accept":  "application/json",
 	}))
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
 	//     Accept => "application/json" #string
@@ -31,7 +31,7 @@ func main() {
 		"X-Trace": "1",
 		"Accept":  "application/json",
 	}))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
 	//     Accept => "application/json" #string

@@ -16,7 +16,7 @@ func main() {
 	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.Form(map[string]string{
 		"name": "alice",
 	}))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   form => #map[string]interface {} {
 	//     name => "alice" #string

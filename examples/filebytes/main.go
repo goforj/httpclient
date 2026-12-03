@@ -14,7 +14,7 @@ func main() {
 	// Example: upload bytes as a file
 	c := httpclient.New()
 	res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileBytes("file", "report.txt", []byte("hello")))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   files => #map[string]interface {} {
 	//     file => "hello" #string

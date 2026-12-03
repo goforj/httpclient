@@ -10,7 +10,7 @@ import "github.com/imroc/req/v3"
 //
 //	c := httpclient.New()
 //	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/bytes/1024", httpclient.OutputFile("/tmp/file.bin"))
-//	httpclient.Dump(res) // dumps map[string]any
+//	httpclient.Dump(res)
 //	// map[string]interface {}(nil)
 func OutputFile(path string) OptionBuilder {
 	return OptionBuilder{}.OutputFile(path)

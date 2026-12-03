@@ -17,7 +17,7 @@ func main() {
 		httpclient.File("file", "/tmp/report.bin"),
 		httpclient.UploadProgress(),
 	)
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   files => #map[string]interface {} {
 	//     file => "<file>" #string

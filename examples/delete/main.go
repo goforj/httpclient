@@ -22,7 +22,7 @@ func main() {
 	if err != nil {
 		return
 	}
-	httpclient.Dump(res) // dumps DeleteResponse
+	httpclient.Dump(res)
 	// #DeleteResponse {
 	//   URL => "https://httpbin.org/delete" #string
 	// }

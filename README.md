@@ -187,7 +187,7 @@ Auth sets the Authorization header using a scheme and token.
 // Apply to all requests
 c := httpclient.New(httpclient.Auth("Token", "abc123"))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     Authorization => "Token abc123" #string
@@ -196,7 +196,7 @@ httpclient.Dump(res) // dumps map[string]any
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Auth("Token", "abc123"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     Authorization => "Token abc123" #string
@@ -212,7 +212,7 @@ Basic sets HTTP basic authentication headers.
 // Apply to all requests
 c := httpclient.New(httpclient.Basic("user", "pass"))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     Authorization => "Basic dXNlcjpwYXNz" #string
@@ -221,7 +221,7 @@ httpclient.Dump(res) // dumps map[string]any
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Basic("user", "pass"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     Authorization => "Basic dXNlcjpwYXNz" #string
@@ -237,7 +237,7 @@ Bearer sets the Authorization header with a bearer token.
 // Apply to all requests
 c := httpclient.New(httpclient.Bearer("token"))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     Authorization => "Bearer token" #string
@@ -246,7 +246,7 @@ httpclient.Dump(res) // dumps map[string]any
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Bearer("token"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     Authorization => "Bearer token" #string
@@ -271,7 +271,7 @@ AsFirefox applies the Firefox browser profile (headers including User-Agent, TLS
 ```go
 c := httpclient.New(httpclient.AsFirefox())
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     User-Agent => "<user-agent>" #string
@@ -356,7 +356,7 @@ BaseURL sets a base URL on the client.
 ```go
 c := httpclient.New(httpclient.BaseURL("https://httpbin.org"))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -374,7 +374,7 @@ jar.SetCookies(u, []*http.Cookie{
 })
 c := httpclient.New(httpclient.CookieJar(jar))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/cookies")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   cookies => #map[string]interface {} {
 //     session => "abc123" #string
@@ -391,7 +391,7 @@ c := httpclient.New(httpclient.ErrorMapper(func(resp *req.Response) error {
 	return fmt.Errorf("status %d", resp.StatusCode)
 }))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/500")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 ```
 
@@ -405,7 +405,7 @@ c := httpclient.New(httpclient.Middleware(func(_ *req.Client, r *req.Request) er
 	return nil
 }))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     X-Trace => "1" #string
@@ -420,7 +420,7 @@ Proxy sets a proxy URL for the client.
 ```go
 c := httpclient.New(httpclient.Proxy("http://localhost:8080"))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 ```
 
@@ -431,7 +431,7 @@ ProxyFunc sets a proxy function for the client.
 ```go
 c := httpclient.New(httpclient.ProxyFunc(http.ProxyFromEnvironment))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -444,7 +444,7 @@ Redirect sets the redirect policy for the client.
 ```go
 c := httpclient.New(httpclient.Redirect(req.NoRedirectPolicy()))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/redirect/1")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 ```
 
@@ -455,7 +455,7 @@ Transport wraps the underlying transport with a custom RoundTripper.
 ```go
 c := httpclient.New(httpclient.Transport(http.RoundTripper(http.DefaultTransport)))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -482,7 +482,7 @@ DumpAll enables req's client-level dump output for all requests.
 ```go
 c := httpclient.New(httpclient.DumpAll())
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -495,7 +495,7 @@ DumpEachRequest enables request-level dumps for each request on the client.
 ```go
 c := httpclient.New(httpclient.DumpEachRequest())
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -509,7 +509,7 @@ DumpEachRequestTo enables request-level dumps for each request and writes them t
 var buf bytes.Buffer
 c := httpclient.New(httpclient.DumpEachRequestTo(&buf))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -524,7 +524,7 @@ DumpTo enables req's request-level dump output to a writer.
 var buf bytes.Buffer
 c := httpclient.New()
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.DumpTo(&buf))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -537,7 +537,7 @@ DumpToFile enables req's request-level dump output to a file path.
 ```go
 c := httpclient.New()
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.DumpToFile("httpclient.dump"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -550,7 +550,7 @@ EnableDump enables req's request-level dump output.
 ```go
 c := httpclient.New()
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.EnableDump())
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -563,7 +563,7 @@ Trace enables req's request-level trace output.
 ```go
 c := httpclient.New()
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.Trace())
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -576,7 +576,7 @@ TraceAll enables req's client-level trace output for all requests.
 ```go
 c := httpclient.New(httpclient.TraceAll())
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -591,7 +591,7 @@ OutputFile streams the response body to a file path.
 ```go
 c := httpclient.New()
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/bytes/1024", httpclient.OutputFile("/tmp/file.bin"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 ```
 
@@ -608,7 +608,7 @@ type User struct {
 
 c := httpclient.New()
 res, err := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/404")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 var httpErr *httpclient.HTTPError
 if errors.As(err, &httpErr) {
@@ -643,7 +643,7 @@ type Payload struct {
 
 c := httpclient.New()
 res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.Body(Payload{Name: "Ana"}))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   json => #map[string]interface {} {
 //     name => "Ana" #string
@@ -660,7 +660,7 @@ c := httpclient.New()
 res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.Form(map[string]string{
 	"name": "alice",
 }))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   form => #map[string]interface {} {
 //     name => "alice" #string
@@ -676,7 +676,7 @@ Header sets a header on a request or client.
 // Apply to all requests
 c := httpclient.New(httpclient.Header("X-Trace", "1"))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     X-Trace => "1" #string
@@ -685,7 +685,7 @@ httpclient.Dump(res) // dumps map[string]any
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.Header("X-Trace", "1"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     X-Trace => "1" #string
@@ -704,7 +704,7 @@ c := httpclient.New(httpclient.Headers(map[string]string{
 	"Accept":  "application/json",
 }))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     Accept => "application/json" #string
@@ -717,7 +717,7 @@ res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbi
 	"X-Trace": "1",
 	"Accept":  "application/json",
 }))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     Accept => "application/json" #string
@@ -737,7 +737,7 @@ type Payload struct {
 
 c := httpclient.New()
 res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.JSON(Payload{Name: "Ana"}))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   json => #map[string]interface {} {
 //     name => "Ana" #string
@@ -756,7 +756,7 @@ type User struct {
 
 c := httpclient.New()
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/anything/{id}", httpclient.Path("id", 42))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   url => "https://httpbin.org/anything/42" #string
 // }
@@ -772,7 +772,7 @@ res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpb
 	"org": "goforj",
 	"id":  7,
 }))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   url => "https://httpbin.org/anything/goforj/users/7" #string
 // }
@@ -788,7 +788,7 @@ res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpb
 	"q":  "search",
 	"ok": "1",
 }))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   args => #map[string]interface {} {
 //     ok => "1" #string
@@ -804,7 +804,7 @@ Query adds query parameters as key/value pairs.
 ```go
 c := httpclient.New()
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get", httpclient.Query("q", "search"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   args => #map[string]interface {} {
 //     q => "search" #string
@@ -820,7 +820,7 @@ UserAgent sets the User-Agent header on a request or client.
 // Apply to all requests
 c := httpclient.New(httpclient.UserAgent("my-app/1.0"))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     User-Agent => "my-app/1.0" #string
@@ -829,7 +829,7 @@ httpclient.Dump(res) // dumps map[string]any
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/headers", httpclient.UserAgent("my-app/1.0"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     User-Agent => "my-app/1.0" #string
@@ -848,7 +848,7 @@ c := httpclient.New()
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get", httpclient.Before(func(r *req.Request) {
 	r.EnableDump()
 }))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   url => "https://httpbin.org/get" #string
 // }
@@ -862,12 +862,12 @@ Timeout sets the timeout for each HTTP attempt, including reading the response b
 // Apply to all requests
 c := httpclient.New(httpclient.Timeout(2 * time.Second))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/delay/2")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/delay/2", httpclient.Timeout(2*time.Second))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 ```
 
@@ -1009,7 +1009,7 @@ res, err := httpclient.Delete[DeleteResponse](context.Background(), c, "https://
 if err != nil {
 	return
 }
-httpclient.Dump(res) // dumps DeleteResponse
+httpclient.Dump(res)
 // #DeleteResponse {
 //   URL => "https://httpbin.org/delete" #string
 // }
@@ -1029,7 +1029,7 @@ res, rawResp, err := httpclient.Do[map[string]any](context.Background(), r)
 if err != nil {
 	return
 }
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   headers => #map[string]interface {} {
 //     X-Trace => "1" #string
@@ -1062,7 +1062,7 @@ _Example: bind to a string body_
 
 ```go
 resString, _ := httpclient.Get[string](context.Background(), c, "https://httpbin.org/uuid")
-println(resString) // dumps string
+println(resString)
 // {
 //   "uuid": "becbda6d-9950-4966-ae23-0369617ba065"
 // }
@@ -1112,7 +1112,7 @@ res, err := httpclient.Patch[UpdateUser, UpdateUserResponse](context.Background(
 if err != nil {
 	return
 }
-httpclient.Dump(res) // dumps UpdateUserResponse
+httpclient.Dump(res)
 // #UpdateUserResponse {
 //   JSON => #UpdateUser {
 //     Name => "Ana" #string
@@ -1138,7 +1138,7 @@ res, err := httpclient.Post[CreateUser, CreateUserResponse](context.Background()
 if err != nil {
 	return
 }
-httpclient.Dump(res) // dumps CreateUserResponse
+httpclient.Dump(res)
 // #CreateUserResponse {
 //   JSON => #CreateUser {
 //     Name => "Ana" #string
@@ -1164,7 +1164,7 @@ res, err := httpclient.Put[UpdateUser, UpdateUserResponse](context.Background(),
 if err != nil {
 	return
 }
-httpclient.Dump(res) // dumps UpdateUserResponse
+httpclient.Dump(res)
 // #UpdateUserResponse {
 //   JSON => #UpdateUser {
 //     Name => "Ana" #string
@@ -1183,14 +1183,14 @@ Overrides the req default interval (fixed 100ms) with jittered backoff.
 // Apply to all requests
 c := httpclient.New(httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryBackoff(100*time.Millisecond, 2*time.Second))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -1207,14 +1207,14 @@ c := httpclient.New(httpclient.RetryCondition(func(resp *req.Response, _ error) 
 	return resp != nil && resp.StatusCode == 503
 }))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/503")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/503", httpclient.RetryCondition(func(resp *req.Response, _ error) bool {
 	return resp != nil && resp.StatusCode == 503
 }))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // map[string]interface {}(nil)
 ```
 
@@ -1229,14 +1229,14 @@ default interval is a fixed 100ms between attempts.
 // Apply to all requests
 c := httpclient.New(httpclient.RetryCount(2))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryCount(2))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -1251,14 +1251,14 @@ Overrides the req default interval (fixed 100ms).
 // Apply to all requests
 c := httpclient.New(httpclient.RetryFixedInterval(200 * time.Millisecond))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryFixedInterval(200*time.Millisecond))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -1273,14 +1273,14 @@ Runs before each retry attempt; no hooks are configured by default.
 // Apply to all requests
 c := httpclient.New(httpclient.RetryHook(func(_ *req.Response, _ error) {}))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
 
 // Apply to a single request
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryHook(func(_ *req.Response, _ error) {}))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -1297,7 +1297,7 @@ c := httpclient.New(httpclient.RetryInterval(func(_ *req.Response, attempt int) 
 	return time.Duration(attempt) * 100 * time.Millisecond
 }))
 res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid")
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -1306,7 +1306,7 @@ httpclient.Dump(res) // dumps map[string]any
 res, _ = httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/uuid", httpclient.RetryInterval(func(_ *req.Response, attempt int) time.Duration {
 	return time.Duration(attempt) * 100 * time.Millisecond
 }))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   uuid => "<uuid>" #string
 // }
@@ -1334,7 +1334,7 @@ File attaches a file from disk as multipart form data.
 ```go
 c := httpclient.New()
 res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.File("file", "/tmp/report.txt"))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   files => #map[string]interface {} {
 //     file => "hello" #string
@@ -1349,7 +1349,7 @@ FileBytes attaches a file from bytes as multipart form data.
 ```go
 c := httpclient.New()
 res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileBytes("file", "report.txt", []byte("hello")))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   files => #map[string]interface {} {
 //     file => "hello" #string
@@ -1364,7 +1364,7 @@ FileReader attaches a file from a reader as multipart form data.
 ```go
 c := httpclient.New()
 res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https://httpbin.org/post", nil, httpclient.FileReader("file", "report.txt", strings.NewReader("hello")))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   files => #map[string]interface {} {
 //     file => "hello" #string
@@ -1382,7 +1382,7 @@ res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https:/
 	"fileA": "/tmp/a.txt",
 	"fileB": "/tmp/b.txt",
 }))
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   files => #map[string]interface {} {
 //     fileA => "hello" #string
@@ -1407,7 +1407,7 @@ res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https:/
 		}
 	}),
 )
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   files => #map[string]interface {} {
 //     file => "<file>" #string
@@ -1431,7 +1431,7 @@ res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https:/
 		}
 	}, 200*time.Millisecond),
 )
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   files => #map[string]interface {} {
 //     file => "<file>" #string
@@ -1449,7 +1449,7 @@ res, _ := httpclient.Post[any, map[string]any](context.Background(), c, "https:/
 	httpclient.File("file", "/tmp/report.bin"),
 	httpclient.UploadProgress(),
 )
-httpclient.Dump(res) // dumps map[string]any
+httpclient.Dump(res)
 // #map[string]interface {} {
 //   files => #map[string]interface {} {
 //     file => "<file>" #string

@@ -25,7 +25,7 @@ func main() {
 	if err != nil {
 		return
 	}
-	httpclient.Dump(res) // dumps UpdateUserResponse
+	httpclient.Dump(res)
 	// #UpdateUserResponse {
 	//   JSON => #UpdateUser {
 	//     Name => "Ana" #string

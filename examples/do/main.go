@@ -23,7 +23,7 @@ func main() {
 	if err != nil {
 		return
 	}
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   headers => #map[string]interface {} {
 	//     X-Trace => "1" #string

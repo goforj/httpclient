@@ -19,7 +19,7 @@ func main() {
 
 	c := httpclient.New()
 	res, err := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/status/404")
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// map[string]interface {}(nil)
 	var httpErr *httpclient.HTTPError
 	if errors.As(err, &httpErr) {

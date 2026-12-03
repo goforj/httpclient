@@ -17,7 +17,7 @@ func main() {
 		"org": "goforj",
 		"id":  7,
 	}))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   url => "https://httpbin.org/anything/goforj/users/7" #string
 	// }

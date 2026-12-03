@@ -17,7 +17,7 @@ func main() {
 	res, _ := httpclient.Get[map[string]any](context.Background(), c, "https://httpbin.org/get", httpclient.Before(func(r *req.Request) {
 		r.EnableDump()
 	}))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   url => "https://httpbin.org/get" #string
 	// }

@@ -17,7 +17,7 @@ func main() {
 		"q":  "search",
 		"ok": "1",
 	}))
-	httpclient.Dump(res) // dumps map[string]any
+	httpclient.Dump(res)
 	// #map[string]interface {} {
 	//   args => #map[string]interface {} {
 	//     ok => "1" #string
