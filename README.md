@@ -5,7 +5,7 @@
 Send HTTP requests, decode responses into Go types, and configure retries and authentication. httpclient uses [req](https://github.com/imroc/req) for transport and exposes the underlying request and client when you need them.
 
 <p align="center">
-    <a href="https://pkg.go.dev/github.com/goforj/httpclient"><img src="https://pkg.go.dev/badge/github.com/goforj/httpclient.svg" alt="Go Reference"></a>
+    <a href="https://pkg.go.dev/goforj.dev/httpclient"><img src="https://pkg.go.dev/badge/goforj.dev/httpclient.svg" alt="Go Reference"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
     <a href="https://github.com/goforj/httpclient/actions"><img src="https://github.com/goforj/httpclient/actions/workflows/test.yml/badge.svg" alt="Go Test"></a>
     <a href="https://github.com/goforj/httpclient/actions/workflows/security.yml"><img src="https://github.com/goforj/httpclient/actions/workflows/security.yml/badge.svg" alt="Security"></a>
@@ -35,8 +35,10 @@ Send HTTP requests, decode responses into Go types, and configure retries and au
 From a Go module with Go 1.27 or newer, run the install command.
 
 ```bash
-go get github.com/goforj/httpclient
+go get goforj.dev/httpclient
 ```
+
+To migrate an existing module, change imports of `github.com/goforj/httpclient` and its `httpclienttest` subpackage to `goforj.dev/httpclient` and `goforj.dev/httpclient/httpclienttest`, then run `go mod tidy`.
 
 ## Quick Start
 
@@ -52,7 +54,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/goforj/httpclient"
+	"goforj.dev/httpclient"
 )
 
 // Repository holds the repository name returned by GitHub.
@@ -104,8 +106,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/goforj/httpclient"
-	"github.com/goforj/httpclient/httpclienttest"
+	"goforj.dev/httpclient"
+	"goforj.dev/httpclient/httpclienttest"
 )
 
 // main demonstrates recording and retrying a request without a running server.
@@ -304,7 +306,7 @@ httpclient.Dump(res)
 <a id="tlsfingerprintrandomized"></a>
 <a id="tlsfingerprintsafari"></a>
 
-Use `TLSFingerprint` to select a browser, mobile, or randomized TLS preset. [Go reference](https://pkg.go.dev/github.com/goforj/httpclient#TLSFingerprint)
+Use `TLSFingerprint` to select a browser, mobile, or randomized TLS preset. [Go reference](https://pkg.go.dev/goforj.dev/httpclient#TLSFingerprint)
 
 ### <a id="aschrome"></a>AsChrome
 

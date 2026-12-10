@@ -5,7 +5,7 @@ package main
 
 import (
 	"context"
-	"github.com/goforj/httpclient"
+	"goforj.dev/httpclient"
 )
 
 func main() {

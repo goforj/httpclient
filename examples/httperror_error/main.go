@@ -7,8 +7,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/goforj/httpclient"
-	"github.com/goforj/httpclient/httpclienttest"
+	"goforj.dev/httpclient"
+	"goforj.dev/httpclient/httpclienttest"
 	"log"
 	"net/http"
 )

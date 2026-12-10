@@ -7,8 +7,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/goforj/httpclient"
-	"github.com/goforj/httpclient/httpclienttest"
+	"goforj.dev/httpclient"
+	"goforj.dev/httpclient/httpclienttest"
 )
 
 // main demonstrates recording and retrying a request without a running server.

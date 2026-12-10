@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import "goforj.dev/httpclient"
 
 func main() {
 	// AsMobile applies a mobile Chrome-like profile (headers including User-Agent, TLS, and HTTP/2 behavior).

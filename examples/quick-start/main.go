@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/goforj/httpclient"
+	"goforj.dev/httpclient"
 )
 
 // Repository holds the repository name returned by GitHub.
