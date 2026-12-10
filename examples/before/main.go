@@ -5,8 +5,8 @@ package main
 
 import (
 	"context"
-	"github.com/goforj/httpclient"
 	"github.com/imroc/req/v3"
+	"goforj.dev/httpclient"
 )
 
 func main() {

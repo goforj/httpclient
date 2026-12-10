@@ -6,9 +6,9 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/httpclient"
-	"github.com/goforj/httpclient/httpclienttest"
 	"github.com/imroc/req/v3"
+	"goforj.dev/httpclient"
+	"goforj.dev/httpclient/httpclienttest"
 	"net/http"
 )
 

@@ -7,10 +7,10 @@ httpclient is the successor to Httpx v2. Use it to send HTTP requests and decode
 From the root of your app module, add httpclient.
 
 ```bash
-go get github.com/goforj/httpclient
+go get goforj.dev/httpclient
 ```
 
-Change imports from `github.com/goforj/httpx/v2` to `github.com/goforj/httpclient` and change package qualifiers from `httpx.` to `httpclient.`. Then apply the context and client method changes below. The `Req` and `Raw` accessors keep their signatures.
+Change imports from `github.com/goforj/httpx/v2` to `goforj.dev/httpclient` and change package qualifiers from `httpx.` to `httpclient.`. Then apply the context and client method changes below. The `Req` and `Raw` accessors keep their signatures.
 
 Run `go mod tidy` and `go test ./...`. If your code checks error text that starts with `httpx:`, update the prefix to `httpclient:`. If your service filters requests by user agent, its default value now identifies `httpclient`.
 

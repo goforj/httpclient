@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/httpclient"
+import "goforj.dev/httpclient"
 
 func main() {
 	// TLSFingerprintRandomized applies a randomized TLS fingerprint preset.

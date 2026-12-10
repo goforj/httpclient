@@ -6,7 +6,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/goforj/httpclient"
+	"goforj.dev/httpclient"
 	"net/http"
 )
 

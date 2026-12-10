@@ -1,4 +1,4 @@
-module github.com/goforj/httpclient
+module goforj.dev/httpclient
 
 go 1.27.0
 

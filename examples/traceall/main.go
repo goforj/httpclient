@@ -5,7 +5,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/httpclient"
+	"goforj.dev/httpclient"
 	"log"
 	"time"
 )

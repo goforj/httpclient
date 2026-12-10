@@ -438,7 +438,7 @@ func renderAPI(funcs []*FuncDoc) string {
 			for _, fingerprint := range tlsFingerprints {
 				fmt.Fprintf(&buf, "<a id=\"%s\"></a>\n", fingerprint.Anchor)
 			}
-			buf.WriteString("\nUse `TLSFingerprint` to select a browser, mobile, or randomized TLS preset. [Go reference](https://pkg.go.dev/github.com/goforj/httpclient#TLSFingerprint)\n\n")
+			buf.WriteString("\nUse `TLSFingerprint` to select a browser, mobile, or randomized TLS preset. [Go reference](https://pkg.go.dev/goforj.dev/httpclient#TLSFingerprint)\n\n")
 		}
 
 		for _, fn := range byGroup[group] {
