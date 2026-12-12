@@ -3,6 +3,7 @@ package httpclient
 import (
 	"bytes"
 	"compress/gzip"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
@@ -16,6 +17,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
+	"time"
 )
 
 // TestTraceAndDump checks diagnostics against TLS, connection reuse and an existing caller trace.
@@ -34,7 +37,7 @@ func TestTraceAndDump(t *testing.T) {
 	client := New().Transport(server.Client().Transport).Bearer("secret").Header("X-Key", "secret").Trace(&timing).DumpTo(&log)
 	for i := 0; i < 2; i++ {
 		got, err := client.Post[string](ctx, server.URL+"/test?secret", "secret")
-		if err != nil || got != "secret" || timing.FirstByte <= 0 || timing.Total < timing.FirstByte || timing.Reused != (i == 1) || (timing.TLS > 0) != (i == 0) {
+		if err != nil || got != "secret" || timing.Total < timing.FirstByte || timing.Reused != (i == 1) || (timing.Reused && timing.TLS != 0) {
 			t.Fatalf("attempt %d: %q %+v %v", i, got, timing, err)
 		}
 	}
@@ -153,24 +156,34 @@ func TestUploadErrors(t *testing.T) {
 
 // TestTraceSnapshot verifies late transport callbacks cannot modify a completed trace.
 func TestTraceSnapshot(t *testing.T) {
-	var hooks *httptrace.ClientTrace
-	var timing Trace
-	client := New().Trace(&timing).Transport(benchmarkRoundTripper(func(r *http.Request) (*http.Response, error) {
-		hooks = httptrace.ContextClientTrace(r.Context())
-		hooks.DNSStart(httptrace.DNSStartInfo{Host: r.URL.Host})
-		hooks.DNSDone(httptrace.DNSDoneInfo{})
-		return nil, io.ErrUnexpectedEOF
-	}))
-	_, err := client.Get[string](t.Context(), "https://example.test")
-	if !errors.Is(err, io.ErrUnexpectedEOF) || timing.DNS <= 0 || timing.Total < timing.DNS {
-		t.Fatalf("%+v %v", timing, err)
-	}
-	snapshot := timing
-	hooks.GotConn(httptrace.GotConnInfo{Reused: true})
-	hooks.GotFirstResponseByte()
-	if timing != snapshot {
-		t.Fatalf("late events changed %+v to %+v", snapshot, timing)
-	}
+	synctest.Test(t, func(t *testing.T) {
+		var hooks *httptrace.ClientTrace
+		var timing Trace
+		client := New().Trace(&timing).Transport(benchmarkRoundTripper(func(r *http.Request) (*http.Response, error) {
+			hooks = httptrace.ContextClientTrace(r.Context())
+			hooks.DNSStart(httptrace.DNSStartInfo{Host: r.URL.Host})
+			time.Sleep(time.Millisecond)
+			hooks.DNSDone(httptrace.DNSDoneInfo{})
+			hooks.TLSHandshakeStart()
+			time.Sleep(2 * time.Millisecond)
+			hooks.TLSHandshakeDone(tls.ConnectionState{}, nil)
+			time.Sleep(4 * time.Millisecond)
+			hooks.GotFirstResponseByte()
+			time.Sleep(time.Millisecond)
+			return nil, io.ErrUnexpectedEOF
+		}))
+		_, err := client.Get[string](t.Context(), "https://example.test")
+		want := Trace{DNS: time.Millisecond, TLS: 2 * time.Millisecond, FirstByte: 7 * time.Millisecond, Total: 8 * time.Millisecond}
+		if !errors.Is(err, io.ErrUnexpectedEOF) || timing != want {
+			t.Fatalf("%+v %v", timing, err)
+		}
+		snapshot := timing
+		hooks.GotConn(httptrace.GotConnInfo{Reused: true})
+		hooks.GotFirstResponseByte()
+		if timing != snapshot {
+			t.Fatalf("late events changed %+v to %+v", snapshot, timing)
+		}
+	})
 }
 
 // TestInvalidCompressedRequest checks that a rejected request releases its streaming source.
@@ -213,14 +226,16 @@ func TestEarlyUploadResponse(t *testing.T) {
 	}
 }
 
-// TestMultipartFieldFailure propagates cancellation before the first file opens.
-func TestMultipartFieldFailure(t *testing.T) {
-	reader, writer := io.Pipe()
-	reader.Close()
-	form := multipart.NewWriter(writer)
-	defer writer.Close()
-	err := New().File("image", "unused").writeForm(form, url.Values{"name": {"Ada"}})
-	if !errors.Is(err, io.ErrClosedPipe) {
-		t.Fatal(err)
+// TestMultipartWriteFailure checks propagation when the receiver stops reading
+// before either a text field or a file part reaches the transport.
+func TestMultipartWriteFailure(t *testing.T) {
+	for _, fields := range []url.Values{nil, {"name": {"Ada"}}} {
+		reader, writer := io.Pipe()
+		reader.Close()
+		err := New().File("attachment", "go.mod").writeForm(multipart.NewWriter(writer), fields)
+		writer.Close()
+		if !errors.Is(err, io.ErrClosedPipe) {
+			t.Fatalf("fields %v: %v", fields, err)
+		}
 	}
 }

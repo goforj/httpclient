@@ -65,7 +65,7 @@ func TestRedirectTrace(t *testing.T) {
 	defer server.Close()
 	var trace Trace
 	got, err := New().Trace(&trace).Transport(server.Client().Transport).Get[string](t.Context(), server.URL)
-	if err != nil || got != "done" || !trace.Reused || trace.TLS != 0 || trace.FirstByte <= 0 || trace.Total < trace.FirstByte {
+	if err != nil || got != "done" || !trace.Reused || trace.TLS != 0 || trace.Total < trace.FirstByte {
 		t.Fatalf("%q %+v %v", got, trace, err)
 	}
 }
