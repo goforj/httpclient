@@ -9,11 +9,12 @@ import (
 	"fmt"
 	"goforj.dev/httpclient"
 	"goforj.dev/httpclient/httpclienttest"
-	"log"
 	"net/http"
+	"os"
 )
 
-func main() {
+// run demonstrates Error.
+func run() error {
 	// Error identifies the failed request without disclosing its body.
 
 	var transport httpclienttest.Transport
@@ -22,8 +23,17 @@ func main() {
 	_, err := client.Get[string](context.Background(), "/orders/42")
 	var status *httpclient.HTTPError
 	if !errors.As(err, &status) {
-		log.Fatalf("expected HTTP error, got %v", err)
+		return fmt.Errorf("expected HTTP error, got %v", err)
 	}
 	fmt.Println(status.StatusCode)
 	// 404
+	return nil
+}
+
+// main reports failures after run finishes any deferred cleanup.
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }

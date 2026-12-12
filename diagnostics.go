@@ -29,7 +29,7 @@ type Trace struct {
 //	defer server.Close()
 //	var trace httpclient.Trace
 //	body, err := httpclient.New().Trace(&trace).Get[string](context.Background(), server.URL)
-//	if err != nil { log.Fatal(err) }
+//	if err != nil { return err }
 //	fmt.Println(body, trace.Total >= trace.FirstByte)
 //	// ready true
 func (c Client) Trace(dst *Trace) *Client {

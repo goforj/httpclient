@@ -52,7 +52,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
+	"os"
 
 	"goforj.dev/httpclient"
 )
@@ -62,16 +62,25 @@ type Repository struct {
 	FullName string `json:"full_name"`
 }
 
-// main fetches the httpclient repository from the public GitHub API.
+// main reports command failures to the shell.
 func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+// run fetches the httpclient repository from the public GitHub API.
+func run() error {
 	client := httpclient.New()
 	repo, err := client.Get[Repository](context.Background(), "https://api.github.com/repos/goforj/httpclient")
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	fmt.Println(repo.FullName)
 	// goforj/httpclient
+	return nil
 }
 ```
 <!-- quick-start:embed:end -->
@@ -118,15 +127,23 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
+	"os"
 
 	"goforj.dev/httpclient"
 	"goforj.dev/httpclient/httpclienttest"
 )
 
-// main demonstrates recording and retrying a request without a running server.
+// main reports command failures to the shell.
 func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+// run demonstrates recording and retrying a request without a running server.
+func run() error {
 	var transport httpclienttest.Transport
 	transport.Respond(http.MethodGet, "/orders/42",
 		httpclienttest.Response{Err: errors.New("temporary connection failure")},
@@ -147,12 +164,13 @@ func main() {
 	}
 	order, err := client.Get[Order](context.Background(), "/orders/42")
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	requests := transport.Requests()
 	fmt.Printf("%s after %d requests (%s)\n", order.State, len(requests), requests[0].Header.Get("Authorization"))
 	// shipped after 2 requests (Bearer test-token)
+	return nil
 }
 ```
 <!-- testing:embed:end -->
@@ -279,7 +297,7 @@ client := httpclient.New().
 	Transport(&transport)
 orders, err := client.Get[[]int](context.Background(), "/orders")
 if err != nil {
-	log.Fatal(err)
+	return err
 }
 fmt.Println(len(orders))
 // 0
@@ -322,7 +340,7 @@ server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *htt
 defer server.Close()
 var trace httpclient.Trace
 body, err := httpclient.New().Trace(&trace).Get[string](context.Background(), server.URL)
-if err != nil { log.Fatal(err) }
+if err != nil { return err }
 fmt.Println(body, trace.Total >= trace.FirstByte)
 // ready true
 ```
@@ -369,7 +387,7 @@ var transport httpclienttest.Transport
 transport.Respond("POST", "/events", httpclienttest.Response{StatusCode: http.StatusAccepted})
 client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 _, err := client.Gzip().Post[string](context.Background(), "/events", map[string]string{"state": "paid"})
-if err != nil { log.Fatal(err) }
+if err != nil { return err }
 fmt.Println(transport.Requests()[0].Header.Get("Content-Encoding"))
 // gzip
 ```
@@ -420,7 +438,7 @@ var transport httpclienttest.Transport
 transport.Respond("GET", "/orders?state=paid&page=2", httpclienttest.Response{})
 client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 _, err := client.Query("state", "paid").Query("page", "2").Get[string](context.Background(), "/orders")
-if err != nil { log.Fatal(err) }
+if err != nil { return err }
 fmt.Println(transport.Requests()[0].URL)
 // https://api.example.test/orders?state=paid&page=2
 ```
@@ -453,7 +471,7 @@ transport.Respond("GET", "/orders/42", httpclienttest.Response{Body: []byte(`{"s
 type Order struct { State string `json:"state"` }
 client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 order, err := client.Path("id", 42).Get[Order](context.Background(), "/orders/{id}")
-if err != nil { log.Fatal(err) }
+if err != nil { return err }
 fmt.Println(order.State)
 // shipped
 ```
@@ -503,7 +521,7 @@ var transport httpclienttest.Transport
 transport.Respond("POST", "/orders", httpclienttest.Response{StatusCode: 201, Body: []byte(`{"id":42}`)})
 client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 order, err := client.Post[map[string]int](context.Background(), "/orders", map[string]int{"quantity": 2})
-if err != nil { log.Fatal(err) }
+if err != nil { return err }
 fmt.Println(order["id"])
 // 42
 ```
@@ -531,7 +549,7 @@ var transport httpclienttest.Transport
 transport.Respond("GET", "/orders/42", httpclienttest.Response{StatusCode: http.StatusNotModified})
 client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 resp, err := client.Header("If-None-Match", `"v1"`).Send(context.Background(), http.MethodGet, "/orders/42")
-if err != nil { log.Fatal(err) }
+if err != nil { return err }
 defer resp.Body.Close()
 fmt.Println(resp.StatusCode)
 // 304
@@ -554,7 +572,7 @@ transport.Respond("GET", "/orders", httpclienttest.Response{Header: http.Header{
 client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 var meta httpclient.ResponseMetadata
 _, err := client.CaptureResponse(&meta).Get[[]int](context.Background(), "/orders")
-if err != nil { log.Fatal(err) }
+if err != nil { return err }
 fmt.Println(meta.StatusCode, meta.Header.Get("X-Total"))
 // 200 24
 ```
@@ -573,7 +591,7 @@ transport.Respond("GET", "/orders/42", httpclienttest.Response{StatusCode: http.
 client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 _, err := client.Get[string](context.Background(), "/orders/42")
 var status *httpclient.HTTPError
-if !errors.As(err, &status) { log.Fatalf("expected HTTP error, got %v", err) }
+if !errors.As(err, &status) { return fmt.Errorf("expected HTTP error, got %v", err) }
 fmt.Println(status.StatusCode)
 // 404
 ```
@@ -607,7 +625,7 @@ client := httpclient.New().BaseURL("https://api.example.test").Transport(&transp
 order, err := client.RetryCount(1).RetryCondition(func(resp *http.Response, err error) bool {
     return err == nil && resp.StatusCode == http.StatusServiceUnavailable
 }).Get[string](context.Background(), "/orders/42")
-if err != nil { log.Fatal(err) }
+if err != nil { return err }
 fmt.Printf("%s after %d attempts\n", order, len(transport.Requests()))
 // shipped after 2 attempts
 ```

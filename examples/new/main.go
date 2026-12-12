@@ -8,11 +8,12 @@ import (
 	"fmt"
 	"goforj.dev/httpclient"
 	"goforj.dev/httpclient/httpclienttest"
-	"log"
+	"os"
 	"time"
 )
 
-func main() {
+// run demonstrates New.
+func run() error {
 	// New sets a ten-second timeout per attempt and follows only same-origin redirects.
 
 	var transport httpclienttest.Transport
@@ -23,8 +24,17 @@ func main() {
 		Transport(&transport)
 	orders, err := client.Get[[]int](context.Background(), "/orders")
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	fmt.Println(len(orders))
 	// 0
+	return nil
+}
+
+// main reports failures after run finishes any deferred cleanup.
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }

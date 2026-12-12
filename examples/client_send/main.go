@@ -8,11 +8,12 @@ import (
 	"fmt"
 	"goforj.dev/httpclient"
 	"goforj.dev/httpclient/httpclienttest"
-	"log"
 	"net/http"
+	"os"
 )
 
-func main() {
+// run demonstrates Send.
+func run() error {
 	// Send returns every HTTP status without buffering. The caller closes the response body.
 
 	var transport httpclienttest.Transport
@@ -20,9 +21,18 @@ func main() {
 	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 	resp, err := client.Header("If-None-Match", `"v1"`).Send(context.Background(), http.MethodGet, "/orders/42")
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer resp.Body.Close()
 	fmt.Println(resp.StatusCode)
 	// 304
+	return nil
+}
+
+// main reports failures after run finishes any deferred cleanup.
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }

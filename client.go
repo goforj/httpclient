@@ -47,7 +47,7 @@ type pair struct{ key, value string }
 //		Transport(&transport)
 //	orders, err := client.Get[[]int](context.Background(), "/orders")
 //	if err != nil {
-//		log.Fatal(err)
+//		return err
 //	}
 //	fmt.Println(len(orders))
 //	// 0
@@ -92,7 +92,7 @@ type HTTPError struct {
 //	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 //	_, err := client.Get[string](context.Background(), "/orders/42")
 //	var status *httpclient.HTTPError
-//	if !errors.As(err, &status) { log.Fatalf("expected HTTP error, got %v", err) }
+//	if !errors.As(err, &status) { return fmt.Errorf("expected HTTP error, got %v", err) }
 //	fmt.Println(status.StatusCode)
 //	// 404
 func (e *HTTPError) Error() string {
@@ -114,7 +114,7 @@ type ResponseMetadata struct {
 //	transport.Respond("GET", "/orders/42", httpclienttest.Response{StatusCode: http.StatusNotModified})
 //	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 //	resp, err := client.Header("If-None-Match", `"v1"`).Send(context.Background(), http.MethodGet, "/orders/42")
-//	if err != nil { log.Fatal(err) }
+//	if err != nil { return err }
 //	defer resp.Body.Close()
 //	fmt.Println(resp.StatusCode)
 //	// 304

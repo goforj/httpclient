@@ -26,7 +26,7 @@ import (
 //	transport.Respond("POST", "/events", httpclienttest.Response{StatusCode: http.StatusAccepted})
 //	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 //	_, err := client.Gzip().Post[string](context.Background(), "/events", map[string]string{"state": "paid"})
-//	if err != nil { log.Fatal(err) }
+//	if err != nil { return err }
 //	fmt.Println(transport.Requests()[0].Header.Get("Content-Encoding"))
 //	// gzip
 func (c Client) Gzip() *Client {
