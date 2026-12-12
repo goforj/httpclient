@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"go/ast"
+	"go/format"
 	"go/parser"
 	"go/token"
 	"os"
@@ -100,6 +101,7 @@ type FuncDoc struct {
 	Key         string
 	Name        string
 	DisplayName string
+	Signature   string
 	Anchor      string
 	Group       string
 	Behavior    string
@@ -178,7 +180,15 @@ func parseFuncs(root string) ([]*FuncDoc, error) {
 				key = receiver + "." + fn.Name.Name
 			}
 
+			var signature bytes.Buffer
+			declaration := *fn
+			declaration.Body = nil
+			declaration.Doc = nil
+			if err := format.Node(&signature, fset, &declaration); err != nil {
+				return nil, err
+			}
 			fd := &FuncDoc{
+				Signature:   signature.String(),
 				Key:         key,
 				Name:        fn.Name.Name,
 				DisplayName: displayName,
@@ -392,12 +402,6 @@ func renderAPI(funcs []*FuncDoc) string {
 		byGroup[fd.Group] = append(byGroup[fd.Group], fd)
 	}
 
-	tlsFingerprints := byGroup["TLS Fingerprints"]
-	delete(byGroup, "TLS Fingerprints")
-	sort.Slice(tlsFingerprints, func(i, j int) bool {
-		return tlsFingerprints[i].Anchor < tlsFingerprints[j].Anchor
-	})
-
 	groupNames := make([]string, 0, len(byGroup))
 	for group := range byGroup {
 		groupNames = append(groupNames, group)
@@ -433,14 +437,6 @@ func renderAPI(funcs []*FuncDoc) string {
 	for _, group := range groupNames {
 		buf.WriteString("## " + group + "\n\n")
 
-		if group == "Browser Profiles" && len(tlsFingerprints) != 0 {
-			buf.WriteString("<a id=\"advanced\"></a>\n")
-			for _, fingerprint := range tlsFingerprints {
-				fmt.Fprintf(&buf, "<a id=\"%s\"></a>\n", fingerprint.Anchor)
-			}
-			buf.WriteString("\nUse `TLSFingerprint` to select a browser, mobile, or randomized TLS preset. [Go reference](https://pkg.go.dev/goforj.dev/httpclient#TLSFingerprint)\n\n")
-		}
-
 		for _, fn := range byGroup[group] {
 			anchor := fn.Anchor
 
@@ -459,6 +455,7 @@ func renderAPI(funcs []*FuncDoc) string {
 			}
 			buf.WriteString(fmt.Sprintf("### <a id=\"%s\"></a>%s\n\n", anchor, header))
 
+			fmt.Fprintf(&buf, "```go\n%s\n```\n\n", fn.Signature)
 			if fn.Description != "" {
 				buf.WriteString(fn.Description + "\n\n")
 			}

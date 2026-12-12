@@ -22,12 +22,12 @@ func main() {
 		},
 	)
 
-	client := httpclient.New(
-		httpclient.BaseURL("https://api.example.test"),
-		httpclient.Bearer("test-token"),
-		httpclient.Transport(&transport),
-		httpclient.RetryCount(1).RetryFixedInterval(0),
-	)
+	client := httpclient.New().
+		BaseURL("https://api.example.test").
+		Bearer("test-token").
+		Transport(&transport).
+		RetryCount(1).
+		RetryFixedInterval(0)
 	type Order struct {
 		State string `json:"state"`
 	}

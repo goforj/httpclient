@@ -1,10 +1,6 @@
 package httpclient
 
 import (
-	"bytes"
-	"encoding/json"
-	"errors"
-	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,141 +8,56 @@ import (
 	"testing"
 )
 
-// TestExamplesBuild compiles each runnable example, including those with build tags.
-func TestExamplesBuild(t *testing.T) {
-	t.Parallel()
-	examplesDir := "examples"
-
-	entries, err := os.ReadDir(examplesDir)
-	if err != nil {
-		t.Fatalf("cannot read examples directory: %v", err)
+// TestExamples checks the output of every local program. The GitHub example
+// only needs to compile so the test suite works without network access.
+func TestExamples(t *testing.T) {
+	want := map[string]string{
+		"client_captureresponse": "200 24",
+		"client_get":             "shipped",
+		"client_gzip":            "gzip",
+		"client_post":            "42",
+		"client_query":           "https://api.example.test/orders?state=paid&page=2",
+		"client_retrycondition":  "shipped after 2 attempts",
+		"client_send":            "304",
+		"client_trace":           "ready true",
+		"httperror_error":        "404",
+		"new":                    "0",
+		"testing":                "shipped after 2 requests (Bearer test-token)",
 	}
-
+	entries, err := os.ReadDir("examples")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, e := range entries {
 		if !e.IsDir() {
 			continue
 		}
-
 		name := e.Name()
-		path := filepath.Join(examplesDir, name)
-
+		path := filepath.Join("examples", name, "main.go")
+		expected, ok := want[name]
+		delete(want, name)
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-
-			if err := buildExampleWithoutTags(path); err != nil {
-				t.Fatalf("example %q failed to build:\n%s", name, err)
+			if name == "quick-start" {
+				cmd := exec.CommandContext(t.Context(), "go", "build", "-o", filepath.Join(t.TempDir(), "example"), path)
+				if data, err := cmd.CombinedOutput(); err != nil {
+					t.Fatalf("%v: %s", err, data)
+				}
+				return
 			}
-		})
-	}
-}
-
-// TestExamplesOutput checks the examples that use the recording transport.
-func TestExamplesOutput(t *testing.T) {
-	t.Parallel()
-
-	for _, example := range []struct {
-		name string
-		want string
-	}{
-		{"testing", "shipped after 2 requests (Bearer test-token)"},
-		{"retrycondition", "shipped after 2 attempts"},
-		{"errormapper", "orders API returned status 500"},
-		{"httperror_error", "404"},
-	} {
-		t.Run(example.name, func(t *testing.T) {
-			t.Parallel()
-
-			path := filepath.Join("examples", example.name, "main.go")
-			cmd := exec.CommandContext(t.Context(), "go", "run", path)
-			output, err := cmd.CombinedOutput()
+			if !ok {
+				t.Fatal("missing expected output")
+			}
+			data, err := exec.CommandContext(t.Context(), "go", "run", path).CombinedOutput()
 			if err != nil {
-				t.Fatalf("run example: %v\n%s", err, output)
+				t.Fatalf("%v: %s", err, data)
 			}
-			if got := strings.TrimSpace(string(output)); got != example.want {
-				t.Fatalf("example output = %q, want %q", got, example.want)
+			if got := strings.TrimSpace(string(data)); got != expected {
+				t.Fatalf("got %q, want %q", got, expected)
 			}
 		})
 	}
-}
-
-func abs(p string) string {
-	a, err := filepath.Abs(p)
-	if err != nil {
-		panic(err)
+	if len(want) > 0 {
+		t.Fatalf("missing generated examples: %v", want)
 	}
-	return a
-}
-
-func buildExampleWithoutTags(exampleDir string) error {
-	orig := filepath.Join(exampleDir, "main.go")
-
-	src, err := os.ReadFile(orig)
-	if err != nil {
-		return fmt.Errorf("read main.go: %w", err)
-	}
-
-	clean := stripBuildTags(src)
-
-	tmpDir, err := os.MkdirTemp("", "example-overlay-*")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(tmpDir)
-
-	tmpFile := filepath.Join(tmpDir, "main.go")
-	if err := os.WriteFile(tmpFile, clean, 0644); err != nil {
-		return err
-	}
-
-	overlay := map[string]any{
-		"Replace": map[string]string{
-			abs(orig): abs(tmpFile),
-		},
-	}
-
-	overlayJSON, err := json.Marshal(overlay)
-	if err != nil {
-		return err
-	}
-
-	overlayPath := filepath.Join(tmpDir, "overlay.json")
-	if err := os.WriteFile(overlayPath, overlayJSON, 0644); err != nil {
-		return err
-	}
-
-	cmd := exec.Command(
-		"go", "build",
-		"-overlay", overlayPath,
-		"-o", filepath.Join(tmpDir, "example"),
-		"./"+exampleDir,
-	)
-
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-
-	if err := cmd.Run(); err != nil {
-		return errors.New(stderr.String())
-	}
-
-	return nil
-}
-
-func stripBuildTags(src []byte) []byte {
-	lines := strings.Split(string(src), "\n")
-
-	i := 0
-	for i < len(lines) {
-		line := strings.TrimSpace(lines[i])
-
-		if strings.HasPrefix(line, "//go:build") ||
-			strings.HasPrefix(line, "// +build") ||
-			line == "" {
-			i++
-			continue
-		}
-
-		break
-	}
-
-	return []byte(strings.Join(lines[i:], "\n"))
 }

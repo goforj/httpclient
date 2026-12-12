@@ -7,6 +7,7 @@ import (
 	"testing"
 )
 
+// TestAuthHeaders checks the scheme used by custom authorization protocols.
 func TestAuthHeaders(t *testing.T) {
 	var gotAuth string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -16,7 +17,7 @@ func TestAuthHeaders(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := c.Get[string](t.Context(), srv.URL, Auth("Token", "abc123"))
+	_, err := c.Auth("Token", "abc123").Get[string](t.Context(), srv.URL)
 	if err != nil {
 		t.Fatalf("auth request failed: %v", err)
 	}
@@ -25,6 +26,7 @@ func TestAuthHeaders(t *testing.T) {
 	}
 }
 
+// TestBearerAndBasic verifies per-request credentials on a shared client.
 func TestBearerAndBasic(t *testing.T) {
 	var auths []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -34,11 +36,11 @@ func TestBearerAndBasic(t *testing.T) {
 	defer srv.Close()
 
 	c := New()
-	_, err := c.Get[string](t.Context(), srv.URL, Bearer("token"))
+	_, err := c.Bearer("token").Get[string](t.Context(), srv.URL)
 	if err != nil {
 		t.Fatalf("bearer request failed: %v", err)
 	}
-	_, err = c.Get[string](t.Context(), srv.URL, Basic("user", "pass"))
+	_, err = c.Basic("user", "pass").Get[string](t.Context(), srv.URL)
 	if err != nil {
 		t.Fatalf("basic request failed: %v", err)
 	}

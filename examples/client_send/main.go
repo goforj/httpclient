@@ -7,21 +7,22 @@ import (
 	"context"
 	"fmt"
 	"goforj.dev/httpclient"
+	"goforj.dev/httpclient/httpclienttest"
+	"log"
 	"net/http"
 )
 
 func main() {
-	// Send returns the HTTP response when its headers arrive.
-	// Every HTTP status is returned as a response. The caller must close its body.
-	// Use Body, JSON, or Form to attach request data.
+	// Send returns every HTTP status without buffering. The caller closes the response body.
 
-	// Example: inspect status and headers
-	c := httpclient.New()
-	res, err := c.Send(context.Background(), http.MethodGet, "https://httpbin.org/get")
+	var transport httpclienttest.Transport
+	transport.Respond("GET", "/orders/42", httpclienttest.Response{StatusCode: http.StatusNotModified})
+	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
+	resp, err := client.Header("If-None-Match", `"v1"`).Send(context.Background(), http.MethodGet, "/orders/42")
 	if err != nil {
-		return
+		log.Fatal(err)
 	}
-	defer res.Body.Close()
-	fmt.Println(res.StatusCode)
-	// 200
+	defer resp.Body.Close()
+	fmt.Println(resp.StatusCode)
+	// 304
 }
