@@ -10,7 +10,7 @@ From the root of your app module, add httpclient.
 go get goforj.dev/httpclient
 ```
 
-Change imports from `github.com/goforj/httpx/v2` to `goforj.dev/httpclient` and change package qualifiers from `httpx.` to `httpclient.`. Then apply the context and client method changes below. The `Req` and `Raw` accessors keep their signatures.
+Change imports from `github.com/goforj/httpx/v2` to `goforj.dev/httpclient` and change package qualifiers from `httpx.` to `httpclient.`. Then apply the context and client method changes below. If you use options, `Req`, or `Raw`, follow the [v0.4 migration guide](from-v0.4.md) too.
 
 Run `go mod tidy` and `go test ./...`. If your code checks error text that starts with `httpx:`, update the prefix to `httpclient:`. If your service filters requests by user agent, its default value now identifies `httpclient`.
 
@@ -23,7 +23,7 @@ Starting with v0.2.0, request methods take a context as the first argument. Remo
 | `client.Get[Order](path)` | `client.Get[Order](ctx, path)` |
 | `client.GetCtx[Order](ctx, path)` | `client.Get[Order](ctx, path)` |
 | `httpclient.GetCtx[Order](client, ctx, path)` | `client.Get[Order](ctx, path)` |
-| `httpclient.Do[Order](request)` | `httpclient.Do[Order](ctx, request)` |
+| `httpclient.Do[Order](request)` | Use the typed client method for the HTTP verb or call `http.Client.Do` with a standard Go request. |
 
 Use `client.Send(ctx, method, path)` for status, headers, and a streaming response body. Typed methods continue to decode successful bodies and return an `HTTPError` for unsuccessful statuses.
 

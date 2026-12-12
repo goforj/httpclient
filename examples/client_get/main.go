@@ -7,32 +7,23 @@ import (
 	"context"
 	"fmt"
 	"goforj.dev/httpclient"
+	"goforj.dev/httpclient/httpclienttest"
 	"log"
 )
 
 func main() {
-	// Get issues a GET request and decodes its response.
+	// Get issues a GET request and returns the decoded response.
 
-	// Example: bind to a struct
-	type GetResponse struct {
-		URL string `json:"url"`
+	var transport httpclienttest.Transport
+	transport.Respond("GET", "/orders/42", httpclienttest.Response{Body: []byte(`{"state":"shipped"}`)})
+	type Order struct {
+		State string `json:"state"`
 	}
-
-	c := httpclient.New()
-	res, err := c.Get[GetResponse](context.Background(), "https://httpbin.org/get")
+	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
+	order, err := client.Path("id", 42).Get[Order](context.Background(), "/orders/{id}")
 	if err != nil {
 		log.Fatal(err)
 	}
-	httpclient.Dump(res)
-	// #main.GetResponse {
-	//   +URL => "https://httpbin.org/get" #string
-	// }
-
-	// Example: read a string body using the same client
-	resString, err := c.Get[string](context.Background(), "https://httpbin.org/base64/aGVsbG8=")
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println(resString)
-	// hello
+	fmt.Println(order.State)
+	// shipped
 }

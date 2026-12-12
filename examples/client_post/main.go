@@ -5,30 +5,22 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"goforj.dev/httpclient"
+	"goforj.dev/httpclient/httpclienttest"
 	"log"
 )
 
 func main() {
-	// Post issues a POST request and decodes its response.
+	// Post issues a POST request and returns the decoded response.
 
-	// Example: typed POST
-	type CreateUser struct {
-		Name string `json:"name"`
-	}
-	type CreateUserResponse struct {
-		JSON CreateUser `json:"json"`
-	}
-
-	c := httpclient.New()
-	res, err := c.Post[CreateUserResponse](context.Background(), "https://httpbin.org/post", CreateUser{Name: "Ana"})
+	var transport httpclienttest.Transport
+	transport.Respond("POST", "/orders", httpclienttest.Response{StatusCode: 201, Body: []byte(`{"id":42}`)})
+	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
+	order, err := client.Post[map[string]int](context.Background(), "/orders", map[string]int{"quantity": 2})
 	if err != nil {
 		log.Fatal(err)
 	}
-	httpclient.Dump(res)
-	// #main.CreateUserResponse {
-	//   +JSON   => #main.CreateUser {
-	//     +Name => "Ana" #string
-	//   }
-	// }
+	fmt.Println(order["id"])
+	// 42
 }

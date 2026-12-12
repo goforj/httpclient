@@ -6,12 +6,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"path/filepath"
-	"strings"
 	"testing"
 	"time"
-
-	"github.com/imroc/req/v3"
 )
 
 // TestSendConditionalResponse shows how to handle an ETag and 304 through the standard response.
@@ -26,7 +22,7 @@ func TestSendConditionalResponse(t *testing.T) {
 	}))
 	t.Cleanup(server.Close)
 
-	client := New(BaseURL(server.URL))
+	client := New().BaseURL(server.URL)
 	response, err := client.Send(t.Context(), http.MethodGet, "/item")
 	if err != nil {
 		t.Fatal(err)
@@ -37,7 +33,7 @@ func TestSendConditionalResponse(t *testing.T) {
 		t.Fatalf("response = %d %q, err = %v", response.StatusCode, body, err)
 	}
 
-	fresh, err := client.Send(t.Context(), http.MethodGet, "/item", Header("If-None-Match", response.Header.Get("ETag")))
+	fresh, err := client.Header("If-None-Match", response.Header.Get("ETag")).Send(t.Context(), http.MethodGet, "/item")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +63,7 @@ func TestSendStreamsBody(t *testing.T) {
 		}
 	}()
 
-	response, err := New().Send(t.Context(), http.MethodGet, server.URL, Timeout(3*time.Second))
+	response, err := New().Timeout(3*time.Second).Send(t.Context(), http.MethodGet, server.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,55 +80,69 @@ func TestSendStreamsBody(t *testing.T) {
 	}
 }
 
-// TestSendClosesDiscardedBody covers a streaming reply rejected by response middleware.
-func TestSendClosesDiscardedBody(t *testing.T) {
-	body := &trackedResponseBody{Reader: strings.NewReader("reply")}
-	transport := roundTripperFunc(func(request *http.Request) (*http.Response, error) {
-		return &http.Response{StatusCode: http.StatusOK, Body: body, Request: request}, nil
-	})
-	errRejected := errors.New("rejected response")
-	response, err := New(Transport(transport)).Send(t.Context(), http.MethodGet, "http://example.test", Before(func(r *req.Request) {
-		r.OnAfterResponse(func(*req.Client, *req.Response) error { return errRejected })
-	}))
-	if response != nil || !errors.Is(err, errRejected) || !body.closed {
-		t.Fatalf("response = %v, err = %v, closed = %v", response, err, body.closed)
-	}
-}
-
-// TestSendRequestOptionFailure verifies early request failures are returned to the caller.
-func TestSendRequestOptionFailure(t *testing.T) {
-	_, err := New().Send(t.Context(), http.MethodGet, "http://example.test", DumpToFile(filepath.Join(t.TempDir(), "missing", "dump.txt")))
-	if err == nil {
-		t.Fatal("Send accepted the invalid dump path")
-	}
-}
-
-// trackedResponseBody records whether a streaming reply was released.
-type trackedResponseBody struct {
-	io.Reader
-	closed bool
-}
-
-// Close records that the body is no longer needed.
-func (body *trackedResponseBody) Close() error {
-	body.closed = true
-	return nil
-}
-
-// TestDoUsesCallerContextValues verifies that explicit caller values take priority.
-func TestDoUsesCallerContextValues(t *testing.T) {
-	type contextKey struct{}
-	key := contextKey{}
-	transport := roundTripperFunc(func(request *http.Request) (*http.Response, error) {
-		if got := request.Context().Value(key); got != "caller" {
-			t.Errorf("request context value = %v", got)
+// TestResponseShapes preserves raw byte aliases and empty collection semantics.
+func TestResponseShapes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/bytes":
+			w.Write([]byte{0xff, 0, 1})
+		case "/empty":
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			http.Error(w, "private message", http.StatusBadGateway)
 		}
-		return &http.Response{StatusCode: http.StatusOK, Body: http.NoBody, Request: request}, nil
-	})
-	client := New(Transport(transport))
-	request := client.Req().R().SetURL("http://example.test").SetContextData(key, "request")
-	request.Method = http.MethodGet
-	if _, _, err := Do[string](context.WithValue(t.Context(), key, "caller"), request); err != nil {
+	}))
+	defer server.Close()
+	type blob []byte
+	var client *Client
+	raw, err := client.Get[blob](t.Context(), server.URL+"/bytes")
+	if err != nil || string(raw) != "\xff\x00\x01" {
+		t.Fatalf("%v %v", raw, err)
+	}
+	records, err := client.Get[map[string]int](t.Context(), server.URL+"/empty")
+	if err != nil || records == nil || len(records) != 0 {
+		t.Fatal(records, err)
+	}
+	_, err = client.Get[string](t.Context(), server.URL)
+	if err == nil || err.Error() != "httpclient: HTTP 502 Bad Gateway" {
 		t.Fatal(err)
+	}
+}
+
+// TestHTTP2Cancellation verifies the caller can stop a typed read after the
+// server sends headers and that the same client can still make another request.
+func TestHTTP2Cancellation(t *testing.T) {
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.ProtoMajor != 2 {
+			t.Errorf("unexpected protocol %s", r.Proto)
+		}
+		if r.URL.Path == "/ready" {
+			io.WriteString(w, "ready")
+			return
+		}
+		w.Header().Set("X-Request-Id", "download")
+		io.WriteString(w, "partial")
+		if err := http.NewResponseController(w).Flush(); err != nil {
+			t.Error(err)
+			return
+		}
+		<-r.Context().Done()
+	}))
+	server.EnableHTTP2 = true
+	server.StartTLS()
+	defer server.Close()
+	client := New().Transport(server.Client().Transport).BaseURL(server.URL)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var meta ResponseMetadata
+	body, err := client.CaptureResponse(&meta).RetryCount(1).RetryCondition(func(resp *http.Response, err error) bool {
+		cancel()
+		return false
+	}).Get[string](ctx, "/download")
+	if !errors.Is(err, context.Canceled) || body != "" || meta.Header.Get("X-Request-Id") != "download" {
+		t.Fatalf("body %q, headers %v, err %v", body, meta.Header, err)
+	}
+	if got, err := client.Get[string](t.Context(), "/ready"); err != nil || got != "ready" {
+		t.Fatal(got, err)
 	}
 }
