@@ -8,11 +8,12 @@ import (
 	"fmt"
 	"goforj.dev/httpclient"
 	"goforj.dev/httpclient/httpclienttest"
-	"log"
 	"net/http"
+	"os"
 )
 
-func main() {
+// run demonstrates CaptureResponse.
+func run() error {
 	// CaptureResponse records the final status and headers, even on decoding or HTTP errors.
 	// Each in-flight request needs its own destination.
 
@@ -22,8 +23,17 @@ func main() {
 	var meta httpclient.ResponseMetadata
 	_, err := client.CaptureResponse(&meta).Get[[]int](context.Background(), "/orders")
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	fmt.Println(meta.StatusCode, meta.Header.Get("X-Total"))
 	// 200 24
+	return nil
+}
+
+// main reports failures after run finishes any deferred cleanup.
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 }

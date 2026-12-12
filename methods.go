@@ -15,7 +15,7 @@ import (
 //	type Order struct { State string `json:"state"` }
 //	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 //	order, err := client.Path("id", 42).Get[Order](context.Background(), "/orders/{id}")
-//	if err != nil { log.Fatal(err) }
+//	if err != nil { return err }
 //	fmt.Println(order.State)
 //	// shipped
 func (c *Client) Get[T any](ctx context.Context, target string) (T, error) {
@@ -31,7 +31,7 @@ func (c *Client) Get[T any](ctx context.Context, target string) (T, error) {
 //	transport.Respond("POST", "/orders", httpclienttest.Response{StatusCode: 201, Body: []byte(`{"id":42}`)})
 //	client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
 //	order, err := client.Post[map[string]int](context.Background(), "/orders", map[string]int{"quantity": 2})
-//	if err != nil { log.Fatal(err) }
+//	if err != nil { return err }
 //	fmt.Println(order["id"])
 //	// 42
 func (c *Client) Post[T any](ctx context.Context, target string, body any) (T, error) {

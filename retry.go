@@ -56,7 +56,7 @@ func (c Client) RetryBackoff(initial, ceiling time.Duration) *Client {
 //	order, err := client.RetryCount(1).RetryCondition(func(resp *http.Response, err error) bool {
 //	    return err == nil && resp.StatusCode == http.StatusServiceUnavailable
 //	}).Get[string](context.Background(), "/orders/42")
-//	if err != nil { log.Fatal(err) }
+//	if err != nil { return err }
 //	fmt.Printf("%s after %d attempts\n", order, len(transport.Requests()))
 //	// shipped after 2 attempts
 func (c Client) RetryCondition(fn func(*http.Response, error) bool) *Client {
