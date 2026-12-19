@@ -63,11 +63,12 @@ func run() error {
 	}
 
 	out := string(data)
-	for _, example := range []struct{ directory, start, end string }{
-		{"quick-start", quickStart, quickEnd},
-		{"testing", testingStart, testingEnd},
+	for _, example := range []struct{ file, start, end string }{
+		{"examples/quick-start/main.go", quickStart, quickEnd},
+		{"examples/testing/main.go", testingStart, testingEnd},
+		{"httpclienttest/example_test.go", "<!-- assertions:embed:start -->", "<!-- assertions:embed:end -->"},
 	} {
-		data, err := os.ReadFile(filepath.Join(root, "examples", example.directory, "main.go"))
+		data, err := os.ReadFile(filepath.Join(root, example.file))
 		if err != nil {
 			return err
 		}

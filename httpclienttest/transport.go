@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"sync"
 )
 
@@ -33,9 +34,11 @@ type Response struct {
 // Transport records requests and serves configured replies in order.
 // A Transport is ready to use as a zero value and is safe for concurrent use.
 type Transport struct {
-	mu       sync.Mutex
-	routes   map[route][]Response
-	requests []Request
+	mu              sync.Mutex
+	routes          map[route][]Response
+	requests        []Request
+	unexpected      int
+	firstUnexpected string
 }
 
 // route identifies an exact HTTP method and URL or request URI.
@@ -97,9 +100,9 @@ func (transport *Transport) RoundTrip(request *http.Request) (*http.Response, er
 		Header: request.Header.Clone(),
 		Body:   body,
 	}
-	reply, ok := transport.takeReply(record, request.URL.RequestURI())
+	reply, ok := transport.takeReply(record, request.URL)
 	if !ok {
-		return nil, fmt.Errorf("%w: %s %s", ErrUnexpectedRequest, record.Method, record.URL)
+		return nil, fmt.Errorf("%w: %s %s", ErrUnexpectedRequest, record.Method, request.URL.EscapedPath())
 	}
 	if reply.Err != nil {
 		return nil, reply.Err
@@ -123,7 +126,7 @@ func (transport *Transport) RoundTrip(request *http.Request) (*http.Response, er
 }
 
 // takeReply records a request and chooses its response in a single operation.
-func (transport *Transport) takeReply(request Request, requestURI string) (Response, bool) {
+func (transport *Transport) takeReply(request Request, target *url.URL) (Response, bool) {
 	transport.mu.Lock()
 	defer transport.mu.Unlock()
 
@@ -131,10 +134,14 @@ func (transport *Transport) takeReply(request Request, requestURI string) (Respo
 	key := route{request.Method, request.URL}
 	replies, ok := transport.routes[key]
 	if !ok {
-		key = route{request.Method, requestURI}
+		key = route{request.Method, target.RequestURI()}
 		replies = transport.routes[key]
 	}
 	if len(replies) == 0 {
+		if transport.unexpected == 0 {
+			transport.firstUnexpected = request.Method + " " + target.EscapedPath()
+		}
+		transport.unexpected++
 		return Response{}, false
 	}
 	reply := replies[0]

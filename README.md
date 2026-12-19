@@ -16,7 +16,7 @@ Send HTTP requests and decode responses into Go types. Build a shared client wit
 <!-- goforj:release-badges:end -->
     <a href="https://codecov.io/gh/goforj/httpclient"><img src="https://codecov.io/gh/goforj/httpclient/graph/badge.svg" alt="Coverage"></a>
 <!-- test-count:embed:start -->
-    <img src="https://img.shields.io/badge/tests-68-brightgreen" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-74-brightgreen" alt="Tests">
 <!-- test-count:embed:end -->
 
 </p>
@@ -176,6 +176,48 @@ func run() error {
 <!-- testing:embed:end -->
 
 From the repository root, run `go run ./examples/testing`.
+
+### Check outbound requests
+
+Call `AssertDone` after all requests finish. It reports unused replies and unexpected calls, including extra retries. A scripted error consumes its reply. Use the request assertions to check specific calls, including headers or bodies, on independent snapshots.
+
+<!-- assertions:embed:start -->
+
+```go
+package httpclienttest_test
+
+import (
+	"net/http"
+	"testing"
+
+	"goforj.dev/httpclient/httpclienttest"
+)
+
+// TestOrders checks the request and the full reply sequence without a server.
+func TestOrders(t *testing.T) {
+	var transport httpclienttest.Transport
+	transport.Respond("GET", "/orders", httpclienttest.JSON(t, []int{42}))
+	client := &http.Client{Transport: &transport}
+
+	response, err := client.Get("https://api.example.test/orders")
+	transport.AssertDone(t)
+	if err != nil {
+		t.Fatal("order request failed")
+	}
+	response.Body.Close()
+
+	transport.AssertSentCount(t, 1)
+	transport.AssertSent(t, func(r httpclienttest.Request) bool {
+		return r.Method == "GET" && r.URL == "https://api.example.test/orders"
+	})
+	transport.AssertNotSent(t, func(r httpclienttest.Request) bool {
+		return r.Method == "DELETE"
+	})
+}
+```
+<!-- assertions:embed:end -->
+
+Unexpected request diagnostics show the method and path. Keep sensitive data out of paths. Go's `http.Client` can include the original URL in a wrapped error, so avoid logging that error when the query contains private values.
 
 ## Debugging and Tracing
 
