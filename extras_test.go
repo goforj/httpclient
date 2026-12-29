@@ -17,6 +17,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/iotest"
 	"testing/synctest"
 	"time"
 )
@@ -236,6 +237,32 @@ func TestMultipartWriteFailure(t *testing.T) {
 		writer.Close()
 		if !errors.Is(err, io.ErrClosedPipe) {
 			t.Fatalf("fields %v: %v", fields, err)
+		}
+	}
+}
+
+// TestUploadReadError checks that a successful response cannot hide a failed source.
+func TestUploadReadError(t *testing.T) {
+	sourceErr := errors.New("source read failed")
+	for _, code := range []int{http.StatusOK, http.StatusRequestEntityTooLarge} {
+		client := New().Transport(benchmarkRoundTripper(func(req *http.Request) (*http.Response, error) {
+			defer req.Body.Close()
+			if data, err := io.ReadAll(req.Body); string(data) != "partial" || !errors.Is(err, sourceErr) {
+				t.Fatalf("read %q, %v", data, err)
+			}
+			return &http.Response{StatusCode: code, Body: io.NopCloser(strings.NewReader("response"))}, nil
+		}))
+		source := io.MultiReader(strings.NewReader("partial"), iotest.ErrReader(sourceErr))
+		_, err := client.Post[string](t.Context(), "https://example.test", source)
+		if code == http.StatusOK {
+			if !errors.Is(err, sourceErr) {
+				t.Errorf("got %v, want source error", err)
+			}
+		} else {
+			var status *HTTPError
+			if !errors.As(err, &status) || status.StatusCode != code {
+				t.Errorf("got %v, want HTTP %d", err, code)
+			}
 		}
 	}
 }
