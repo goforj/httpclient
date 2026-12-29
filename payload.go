@@ -71,6 +71,7 @@ type uploadBody struct {
 	reader   io.Reader
 	close    func() error
 	complete atomic.Bool
+	readErr  atomic.Pointer[error]
 }
 
 // newUploadBody allows the client and transport to interrupt a pending upload safely.
@@ -89,6 +90,9 @@ func (b *uploadBody) Read(p []byte) (int, error) {
 	n, err := b.reader.Read(p)
 	if err == io.EOF {
 		b.complete.Store(true)
+	} else if err != nil {
+		failure := err
+		b.readErr.CompareAndSwap(nil, &failure)
 	}
 	return n, err
 }
@@ -121,6 +125,14 @@ func (c *Client) dispatch(req *http.Request) (*http.Response, error) {
 			return resp, ctx.Err()
 		}
 		return resp, err
+	}
+	// A transport can return response headers even after observing a source error.
+	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
+		if readErr := upload.readErr.Load(); readErr != nil {
+			upload.Close()
+			resp.Body.Close()
+			return nil, *readErr
+		}
 	}
 	if generated && !upload.complete.Load() {
 		upload.Close()
