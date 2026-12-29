@@ -16,7 +16,7 @@ Send HTTP requests and decode responses into Go types. Build a shared client wit
 <!-- goforj:release-badges:end -->
     <a href="https://codecov.io/gh/goforj/httpclient"><img src="https://codecov.io/gh/goforj/httpclient/graph/badge.svg" alt="Coverage"></a>
 <!-- test-count:embed:start -->
-    <img src="https://img.shields.io/badge/tests-74-brightgreen" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-75-brightgreen" alt="Tests">
 <!-- test-count:embed:end -->
 
 </p>
