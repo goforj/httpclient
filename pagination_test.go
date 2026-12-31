@@ -5,6 +5,7 @@ import (
 	"errors"
 	"iter"
 	"net/http"
+	"strings"
 	"testing"
 
 	"goforj.dev/httpclient/httpclienttest"
@@ -112,6 +113,37 @@ func TestPaginationCompletion(t *testing.T) {
 		cancel()
 		if n != 2 {
 			t.Fatal(n)
+		}
+	}
+}
+
+// TestPaginateReader rejects a one-shot body before it can disappear from a later page.
+func TestPaginateReader(t *testing.T) {
+	var transport httpclienttest.Transport
+	transport.Respond("GET", "/items", httpclienttest.Response{Body: []byte(`{"next":"b"}`)})
+	transport.Respond("GET", "/items?cursor=b", httpclienttest.Response{Body: []byte(`{"items":[2]}`)})
+	client := New().BaseURL("https://example.test").Transport(&transport).Body(strings.NewReader("filter"))
+	var failure error
+	for _, err := range client.Paginate(t.Context(), "/items", unpackPage) {
+		failure = err
+	}
+	if failure == nil || len(transport.Requests()) != 0 {
+		t.Fatal(failure, transport.Requests())
+	}
+
+	var values []int
+	for item, err := range client.Body("filter").Paginate(t.Context(), "/items", unpackPage) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		values = append(values, item)
+	}
+	if len(values) != 1 || values[0] != 2 {
+		t.Fatal(values)
+	}
+	for _, request := range transport.Requests() {
+		if string(request.Body) != "filter" {
+			t.Fatal(request)
 		}
 	}
 }

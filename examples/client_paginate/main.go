@@ -15,6 +15,7 @@ import (
 func run() error {
 	// Paginate lazily fetches GET pages and yields each item in response order.
 	// The first request omits the cursor. Reserve that query parameter for Paginate.
+	// A body must be reusable across pages. Use a string or byte slice instead of an io.Reader.
 	// An empty next cursor ends iteration, even if the last page contains items.
 	// Breaking the loop prevents the next request. Each iteration starts at page one.
 

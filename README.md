@@ -16,7 +16,7 @@ Send HTTP requests and decode responses into Go types. Build a shared client wit
 <!-- goforj:release-badges:end -->
     <a href="https://codecov.io/gh/goforj/httpclient"><img src="https://codecov.io/gh/goforj/httpclient/graph/badge.svg" alt="Coverage"></a>
 <!-- test-count:embed:start -->
-    <img src="https://img.shields.io/badge/tests-79-brightgreen" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-80-brightgreen" alt="Tests">
 <!-- test-count:embed:end -->
 
 </p>
@@ -558,6 +558,7 @@ func (c *Client) Paginate[P, T any](ctx context.Context, target string, split fu
 
 Paginate lazily fetches GET pages and yields each item in response order.
 The first request omits the cursor. Reserve that query parameter for Paginate.
+A body must be reusable across pages. Use a string or byte slice instead of an io.Reader.
 An empty next cursor ends iteration, even if the last page contains items.
 Breaking the loop prevents the next request. Each iteration starts at page one.
 
