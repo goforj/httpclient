@@ -16,7 +16,7 @@ Send HTTP requests and decode responses into Go types. Build a shared client wit
 <!-- goforj:release-badges:end -->
     <a href="https://codecov.io/gh/goforj/httpclient"><img src="https://codecov.io/gh/goforj/httpclient/graph/badge.svg" alt="Coverage"></a>
 <!-- test-count:embed:start -->
-    <img src="https://img.shields.io/badge/tests-75-brightgreen" alt="Tests">
+    <img src="https://img.shields.io/badge/tests-80-brightgreen" alt="Tests">
 <!-- test-count:embed:end -->
 
 </p>
@@ -25,6 +25,7 @@ Send HTTP requests and decode responses into Go types. Build a shared client wit
 <p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick Start</a> ·
+  <a href="#read-a-paginated-api">Pagination</a> ·
   <a href="#debugging-and-tracing">Debugging</a> ·
   <a href="#api-index">API</a>
 </p>
@@ -101,6 +102,38 @@ orders, err := client.Query("state", "paid").Get[[]Order](ctx, "/orders")
 ```
 
 The query applies only to this call. Keep the returned client when adding settings conditionally. Use a separate reader, trace, and metadata destination for each in-flight request.
+
+## Read a paginated API
+
+Suppose `GET /users` returns `{"names":["Alice"],"next":"b"}`. The next request, `GET /users?cursor=b`, returns `{"names":["Bob"]}`. With [Paginate](#client-paginate), one loop reads both pages.
+
+Use the client above with your request context. The callback tells the client where to find the items and the next cursor.
+
+```go
+type Page struct {
+	Names []string
+	Next  string
+}
+
+names := client.Paginate(ctx, "/users", func(p Page) ([]string, string) {
+	return p.Names, p.Next
+})
+for name, err := range names {
+	if err != nil {
+		return err
+	}
+	fmt.Println(name)
+	// Alice
+	// Bob
+}
+```
+
+The first request starts when you enter the loop. If you `break` after Alice, the client never requests Bob's page. An empty page with a next cursor continues the search. An empty cursor ends it.
+
+- If the API uses `?after=b`, start with `client.CursorParam("after")`. Leave that parameter out of the initial URL and query settings.
+- If the server repeats a cursor, the iterator returns `httpclient.ErrRepeatedCursor` and stops. Use `errors.Is(err, httpclient.ErrRepeatedCursor)` to distinguish a cycle from a request failure.
+
+Run `go run ./examples/client_paginate/main.go` from the repository root. The [two-page example](./examples/client_paginate/main.go) uses a local test transport and needs no API credentials.
 
 ## Status and headers
 
@@ -232,8 +265,8 @@ Use [Trace](#client-trace) to measure the last attempt through response headers.
 | **Authentication** | [Client.Auth](#client-auth) · [Client.Basic](#client-basic) · [Client.Bearer](#client-bearer) |
 | **Client** | [Client.BaseURL](#client-baseurl) · [Client.CookieJar](#client-cookiejar) · [Client.Redirect](#client-redirect) · [Client.Timeout](#client-timeout) · [Client.Transport](#client-transport) · [Client.UserAgent](#client-useragent) · [Default](#default) · [New](#new) |
 | **Diagnostics** | [Client.Before](#client-before) · [Client.DumpTo](#client-dumpto) · [Client.Trace](#client-trace) |
-| **Request data** | [Client.Body](#client-body) · [Client.File](#client-file) · [Client.Form](#client-form) · [Client.Gzip](#client-gzip) · [Client.Header](#client-header) · [Client.Headers](#client-headers) · [Client.JSON](#client-json) · [Client.Path](#client-path) · [Client.Query](#client-query) |
-| **Requests** | [Client.Delete](#client-delete) · [Client.Get](#client-get) · [Client.Head](#client-head) · [Client.Options](#client-options) · [Client.Patch](#client-patch) · [Client.Post](#client-post) · [Client.Put](#client-put) · [Client.Send](#client-send) |
+| **Request data** | [Client.Body](#client-body) · [Client.CursorParam](#client-cursorparam) · [Client.File](#client-file) · [Client.Form](#client-form) · [Client.Gzip](#client-gzip) · [Client.Header](#client-header) · [Client.Headers](#client-headers) · [Client.JSON](#client-json) · [Client.Path](#client-path) · [Client.Query](#client-query) |
+| **Requests** | [Client.Delete](#client-delete) · [Client.Get](#client-get) · [Client.Head](#client-head) · [Client.Options](#client-options) · [Client.Paginate](#client-paginate) · [Client.Patch](#client-patch) · [Client.Post](#client-post) · [Client.Put](#client-put) · [Client.Send](#client-send) |
 | **Responses** | [Client.CaptureResponse](#client-captureresponse) · [HTTPError.Error](#httperror-error) |
 | **Retries** | [Client.RetryBackoff](#client-retrybackoff) · [Client.RetryCondition](#client-retrycondition) · [Client.RetryCount](#client-retrycount) · [Client.RetryFixedInterval](#client-retryfixedinterval) |
 
@@ -399,6 +432,14 @@ Body sets a payload for Send or a typed call without an explicit payload.
 Pass one-shot readers to a single request only. For blocking streams, use an
 io.ReadCloser whose Close interrupts a concurrent Read so cancellation can finish.
 
+### <a id="client-cursorparam"></a>Client.CursorParam
+
+```go
+func (c Client) CursorParam(name string) *Client
+```
+
+CursorParam selects the query parameter used by Paginate. An empty name restores "cursor".
+
 ### <a id="client-file"></a>Client.File
 
 ```go
@@ -537,6 +578,38 @@ func (c *Client) Options[T any](ctx context.Context, target string) (T, error)
 ```
 
 Options issues an OPTIONS request and returns the decoded response.
+
+### <a id="client-paginate"></a>Client.Paginate
+
+```go
+func (c *Client) Paginate[P, T any](ctx context.Context, target string, split func(P) ([]T, string)) iter.Seq2[T, error]
+```
+
+Paginate lazily fetches GET pages and yields each item in response order.
+The first request omits the cursor. Reserve that query parameter for Paginate.
+A body must be reusable across pages. Use a string or byte slice instead of an io.Reader.
+An empty next cursor ends iteration, even if the last page contains items.
+Breaking the loop prevents the next request. Each iteration starts at page one.
+
+```go
+var transport httpclienttest.Transport
+transport.Respond("GET", "/users", httpclienttest.Response{Body: []byte(`{"names":["Alice"],"next":"b"}`)})
+transport.Respond("GET", "/users?cursor=b", httpclienttest.Response{Body: []byte(`{"names":["Bob"]}`)})
+client := httpclient.New().BaseURL("https://api.example.test").Transport(&transport)
+type Page struct {
+	Names []string
+	Next string
+}
+names := client.Paginate(context.Background(), "/users", func(p Page) ([]string, string) {
+	return p.Names, p.Next
+})
+for name, err := range names {
+	if err != nil { return err }
+	fmt.Println(name)
+	// Alice
+	// Bob
+}
+```
 
 <a id="patch"></a>
 

@@ -17,19 +17,19 @@ import (
 // a derived client, so independent callers can safely extend a shared base.
 // Readers, hooks and response destinations supplied by callers retain their own lifetimes.
 type Client struct {
-	client         http.Client
-	base, query    string
-	headers, paths []pair
-	body           any
-	capture        *ResponseMetadata
-	before         []func(*http.Request)
-	files          []pair
-	gzip           bool
-	trace          *Trace
-	dump           io.Writer
-	retries        int
-	delay          func(int) (time.Duration, time.Duration)
-	retryIf        func(*http.Response, error) bool
+	client                   http.Client
+	base, query, cursorParam string
+	headers, paths           []pair
+	body                     any
+	capture                  *ResponseMetadata
+	before                   []func(*http.Request)
+	files                    []pair
+	gzip                     bool
+	trace                    *Trace
+	dump                     io.Writer
+	retries                  int
+	delay                    func(int) (time.Duration, time.Duration)
+	retryIf                  func(*http.Response, error) bool
 }
 
 type pair struct{ key, value string }

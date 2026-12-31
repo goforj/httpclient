@@ -15,6 +15,7 @@ func TestExamples(t *testing.T) {
 		"client_captureresponse": "200 24",
 		"client_get":             "shipped",
 		"client_gzip":            "gzip",
+		"client_paginate":        "Alice\nBob",
 		"client_post":            "42",
 		"client_query":           "https://api.example.test/orders?state=paid&page=2",
 		"client_retrycondition":  "shipped after 2 attempts",
