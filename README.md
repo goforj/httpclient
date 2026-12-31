@@ -25,6 +25,7 @@ Send HTTP requests and decode responses into Go types. Build a shared client wit
 <p align="center">
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick Start</a> ·
+  <a href="#read-a-paginated-api">Pagination</a> ·
   <a href="#debugging-and-tracing">Debugging</a> ·
   <a href="#api-index">API</a>
 </p>
@@ -104,7 +105,35 @@ The query applies only to this call. Keep the returned client when adding settin
 
 ## Read a paginated API
 
-Use [Paginate](#client-paginate) to range over items as they arrive. Your callback extracts the items and next cursor from each decoded response. For an API that uses `?after=...`, start with `client.CursorParam("after")`. See the [two-page example](./examples/client_paginate/main.go).
+Suppose `GET /users` returns `{"names":["Alice"],"next":"b"}`. The next request, `GET /users?cursor=b`, returns `{"names":["Bob"]}`. With [Paginate](#client-paginate), one loop reads both pages.
+
+Use the client above with your request context. The callback tells the client where to find the items and the next cursor.
+
+```go
+type Page struct {
+	Names []string
+	Next  string
+}
+
+names := client.Paginate(ctx, "/users", func(p Page) ([]string, string) {
+	return p.Names, p.Next
+})
+for name, err := range names {
+	if err != nil {
+		return err
+	}
+	fmt.Println(name)
+	// Alice
+	// Bob
+}
+```
+
+The first request starts when you enter the loop. If you `break` after Alice, the client never requests Bob's page. An empty page with a next cursor continues the search. An empty cursor ends it.
+
+- If the API uses `?after=b`, start with `client.CursorParam("after")`. Leave that parameter out of the initial URL and query settings.
+- If the server repeats a cursor, the iterator returns `httpclient.ErrRepeatedCursor` and stops. Use `errors.Is(err, httpclient.ErrRepeatedCursor)` to distinguish a cycle from a request failure.
+
+Run `go run ./examples/client_paginate/main.go` from the repository root. The [two-page example](./examples/client_paginate/main.go) uses a local test transport and needs no API credentials.
 
 ## Status and headers
 
